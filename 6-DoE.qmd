@@ -18,6 +18,8 @@ format:
     number-sections: false
 revealjs-plugins:
   - tabset
+execute:
+  cache: false
 ---
 
 ```{r}
@@ -34,7 +36,7 @@ theme_set(theme_gray()+theme(legend.position = "bottom"))
 
 ::: {.columns}
 ::: {.column}
-{{< qrcode https//pbosetti.github.io/ADAS/6-DoE.html width=500 height=500 >}}
+{{< qrcode https://pbosetti.github.io/ADAS/6-DoE.html width=500 height=500 >}}
 :::
 
 ::: {.column}
@@ -74,7 +76,9 @@ In **campo industriale** spesso ciò non è possibile:
 
 . . .
 
+:::callout-note
 Ai fini pratici, la **progettazione** dell'esperimento è tanto più importante quanto più è elevata la complessità (cioè il numero di fattori coinvolti)
+:::
 
 ## Obiettivi di un esperimento
 
@@ -88,13 +92,14 @@ In generale, un esperimento serve a:
 
 Se il **modello di interesse è semplice** (un regressore), l'esperimento consiste nell'analisi dell'uscita in corrispondenza di una sequenza di livelli per l'ingresso. Il numero di livelli è correlato con il grado atteso della risposta: per una regressione di grado $l$ servono **almeno** $l+1$ livelli
 
-Ma se il modello è ha più di un regressore, cioè l'uscita dipende da $n$ fattori, e ogni fattore viene indagato su $l$ livelli, allora il numero di condizioni di test è $l^n$
+Ma se il modello ha più di un regressore, cioè l'uscita dipende da $n$ fattori, e ogni fattore viene indagato su $l$ livelli, allora il numero di condizioni di test è $l^n$
 
-Se ogni condizione di test viene poi ripetuta $r$ volte (per mediare i risultati), il numero di singoli esprimenti è $rl^n$
+Se ogni condizione di test viene poi ripetuta $r$ volte (per mediare i risultati), il numero di singoli esperimenti è $rl^n$
 
 Questo numero può diventare grande e economicamente insostenibile **molto in fretta**
 
-::: aside
+::: callout-warning
+### Ad esempio:
 Supponiamo di avere 4 parametri e 4 livelli, ripetendo ogni test 3 volte: il numero totale di prove è `r 3*4^4`; se i parametri diventano 5, il numero cresce a `r 3*4^5`, cioè `r (3*4^5)/(3*4^4)` volte tanto, rapporto che vale **anche per il costo**
 :::
 
@@ -112,7 +117,9 @@ data <- tribble (
   "A+", "B-", 50, "a", 1, -1,
   "A-", "B+", 30, "b", -1, 1,
   "A+", "B+", 12, "ab", 1, 1
-)
+) %>%
+  # factors, otherwise ggplot sorts "A+" before "A-"
+  mutate(A=factor(A, levels=c("A-", "A+")), B=factor(B, levels=c("B-", "B+")))
 ```
 
 ::: columns
@@ -121,7 +128,7 @@ data <- tribble (
 -   Indaghiamo 2 livelli per ogni fattore indicato come $X-$ e $X+$
 -   Cambiamo **un livello alla volta**
 -   Valutiamo ogni trattamento **1 sola volta**
--   Valutiamo gli **effetti** di $A$ e $B$: $$
+-   Valutiamo gli **effetti** di $A$ e $B$ (OFAT, *One Factor At a Time*): $$
     \begin{aligned}
     A &= `r data$resa[2]` - `r data$resa[1]` = `r data$resa[2]-data$resa[1]`\\
     B &= `r data$resa[3]` - `r data$resa[1]` = `r data$resa[3]-data$resa[1]`
@@ -141,8 +148,8 @@ data[1:3,1:4] %>% ggplot(aes(x=A, y=B)) +
 
 Quando i livelli di tutti i fattori sono solo due, si può usare l'**ordine di Yates** per indicare le combinazioni di livelli:
 
--   Fattori ed effetti dei fattori si indicano con lettere maiuscole
--   I trattamenti si indicano con combinazioni di lettere minuscole
+-   I **fattori** e gli  **effetti dei fattori** si indicano con lettere maiuscole
+-   I **trattamenti** si indicano con combinazioni di lettere minuscole
     -   lettera presente significa fattore a livello alto
     -   lettera assente significa fattore a livello basso
     -   se tutte le lettere sono assenti si scrive $(1)$
@@ -173,7 +180,7 @@ $$
 \begin{aligned}
 A &= \frac{a+ab}{2} - \frac{(1) + b}{2} = `r A`\\
 B &= \frac{b+ab}{2} - \frac{(1) + a}{2} = `r B` \\
-AB &= \frac{a+b}{2} - \frac{(1)+ab}{2} = `r AB`
+AB &= \frac{(1)+ab}{2} - \frac{a+b}{2} = `r AB`
 \end{aligned}
 $$
 :::
@@ -182,9 +189,6 @@ $$
 ```{r}
 ggplot(data, aes(x=A, y=B)) +
   geom_label(aes(x=A, y=B, label=paste0(Yates,"=",resa)))
-A <- with(data, (resa[2]+resa[4])/2 - (resa[1]+resa[3])/2)
-B <- with(data, (resa[3]+resa[4])/2 - (resa[1]+resa[2])/2)
-AB <- with(data, (resa[1]+resa[4])/2 - (resa[2]+resa[3])/2)
 ```
 :::
 :::
@@ -198,26 +202,67 @@ Il concetto di interazione è ben illustrato dai **grafici di interazione**
 -   Se i due segmenti sono **paralleli** non c'è interazione
 -   Se i due segmenti sono **incrociati** o convergenti c'è interazione
 -   È **indifferente** quale fattore è in ascissa e quale in serie
+
+La terza scheda mostra come cambia il grafico al variare di $AB$, a parità degli effetti $A=`r A`$ e $B=`r B`$: per $AB=0$ i segmenti sono paralleli
 :::
 
 ::: column
 ::: panel-tabset
+
 ### Resa vs. A
 
 ```{r}
-ggplot(data, aes(x=A, y=resa, color=B, group=B)) + 
-  geom_line(size=2) + 
+ggplot(data, aes(x=A, y=resa, color=B, group=B)) +
+  geom_line(linewidth=2) +
   geom_point(size=4)
 ```
 
 ### Resa vs. B
 
 ```{r}
-ggplot(data, aes(x=B, y=resa, color=A, group=A)) + 
-  geom_line(size=2) + 
-  geom_point(size=4) +
-  theme(legend.position = "bottom")
+ggplot(data, aes(x=B, y=resa, color=A, group=A)) +
+  geom_line(linewidth=2) +
+  geom_point(size=4)
 ```
+
+### Effetto di AB
+
+```{r}
+anim <- expand_grid(AB=seq(0, -24, by=-4), An=c(-1, 1), Bn=c(-1, 1)) %>%
+  mutate(
+    resa = mean(data$resa) + .env$A/2*An + .env$B/2*Bn + AB/2*An*Bn,
+    A = factor(An, labels=c("A-", "A+")),
+    B = factor(Bn, labels=c("B-", "B+"))
+  )
+```
+
+::: {.content-visible when-format="revealjs"}
+```{r}
+#| eval: !expr knitr::is_html_output()
+#| out-width: "100%"
+p <- ggplot(anim, aes(x=A, y=resa, color=B, group=B, frame=AB)) +
+  geom_line(linewidth=2) +
+  geom_point(size=4)
+plotly::ggplotly(p, width=620, height=430) %>%
+  plotly::animation_opts(frame=600, transition=300) %>%
+  plotly::animation_slider(currentvalue=list(prefix="AB = ")) %>%
+  plotly::config(displayModeBar=FALSE)
+```
+:::
+
+::: {.content-visible when-format="pdf"}
+```{r}
+#| eval: !expr knitr::is_latex_output()
+#| fig-height: 3
+anim %>% filter(AB %in% c(0, -12, -24)) %>%
+  ggplot(aes(x=A, y=resa, color=B, group=B)) +
+  geom_line(linewidth=1) +
+  geom_point(size=2) +
+  facet_wrap(~AB, labeller=label_both)
+```
+Nella versione HTML l'effetto $AB$ è animato con continuità da 0 a `r AB`.
+:::
+
 :::
 :::
 :::
@@ -236,17 +281,43 @@ In questo modo si ha la stessa sensibilità indipendentemente dall'intervallo de
 ::: column
 ```{r}
 model <- lm(resa~An*Bn, data)
-grd <- expand.grid(An=seq(-1,1,0.1), Bn=seq(-1,1,0.1))
-grd %>% mutate(
-  resa = predict(model, newdata = grd)
-) %>% ggplot(aes(x=An, y=Bn, z=resa)) + 
-  geom_contour_filled(show.legend=F) +
-  labs(x="A", y="B", color="resa") + 
-  geom_segment(aes(x=-1, y=-1, xend=1, yend=-1, color="B-"), size=2) +
-  geom_segment(aes(x=-1, y=1, xend=1, yend=1, color="B+"), size=2) +
-  geom_point(aes(x=An, y=Bn, color=B), data=data, size=4) +
-  theme(legend.position = "bottom")
 ```
+
+::: {.content-visible when-format="revealjs"}
+```{r}
+#| eval: !expr knitr::is_html_output()
+#| out-width: "100%"
+s <- seq(-1, 1, length.out=21)
+z <- outer(s, s, \(b, a) predict(model, data.frame(An=a, Bn=b)))
+edges <- expand_grid(Bn=c(-1, 1), An=c(-1, 1)) %>%
+  mutate(resa=predict(model, .), B=paste0("B", ifelse(Bn<0, "-", "+")))
+plotly::plot_ly(width=620, height=400) %>%
+  plotly::add_surface(x=s, y=s, z=z, opacity=0.8, showscale=FALSE) %>%
+  plotly::add_trace(data=edges, x=~An, y=~Bn, z=~resa, split=~B,
+    type="scatter3d", mode="lines+markers",
+    line=list(width=8), marker=list(size=5)) %>%
+  plotly::layout(scene=list(xaxis=list(title="A"), yaxis=list(title="B"),
+    zaxis=list(title="resa"),
+    camera=list(projection=list(type="orthographic")))) %>%
+  plotly::config(displayModeBar=FALSE)
+```
+[Modello bilineare: l'interazione "svergola" il piano in una sella; i lati $B-$ e $B+$ sono i segmenti del grafico di interazione]{style="font-size: 60%;"}
+:::
+
+::: {.content-visible when-format="pdf"}
+```{r}
+#| eval: !expr knitr::is_latex_output()
+expand.grid(An=seq(-1,1,0.1), Bn=seq(-1,1,0.1)) %>%
+  add_predictions(model, var="resa") %>%
+  ggplot(aes(x=An, y=Bn, z=resa)) +
+  geom_contour_filled(show.legend=F) +
+  annotate("segment", x=-1, y=-1, xend=1, yend=-1, color="red", linewidth=2) +
+  annotate("segment", x=-1, y=1, xend=1, yend=1, color="cyan3", linewidth=2) +
+  geom_point(aes(x=An, y=Bn), data=data, size=4) +
+  labs(x="A", y="B")
+```
+Nella versione HTML la superficie è un modello 3D ruotabile.
+:::
 :::
 :::
 
@@ -257,7 +328,7 @@ grd %>% mutate(
 
 ## Piani fattoriali $k^2$
 
-In generale, un esperimento in cui si abbiano 2 fattori ciascuno testato su $k$ livelli è un piano fattoriale $k^2$, perché il **numero totale di trattamenti** è $N=rk^2$, dove $r$ è il numero di ripetizioni per ciascun trattamento
+In generale, un esperimento in cui si abbiano 2 fattori ciascuno testato su $k$ livelli è un piano fattoriale $k^2$, perché il **numero totale di prove** è $N=rk^2$, dove $r$ è il numero di ripetizioni per ciascun trattamento
 
 Il **modello statistico** e il modello di regressione associati all'esperimento sono:
 
@@ -294,7 +365,7 @@ $$
 \textrm{AB)}~\left\{
 \begin{aligned}
 H_0&: (\alpha\beta)_{ij} =   0\quad \forall~(i,j) \\
-H_1&: (\alpha\beta)_{ij} \ne 0\quad \textrm{per almeno una}~(i,j)
+H_1&: (\alpha\beta)_{ij} \ne 0\quad \textrm{almeno una}~(i,j)
 \end{aligned}
 \right.
 $$
@@ -308,17 +379,17 @@ A queste coppie di ipotesi corrisponde una decomposizione della **somma quadrati
 La tabella ANOVA corrispondente è:
 
 | Effetto | $\nu$ (GdL) | $SS$        | $MS$                 | $F_0$              | *p*-value                                   |
-|----------|----------|----------|----------|----------|----------------------|
+|---|------------|-----|-----|----|----------------------|
 | A       | $a-1$ | $SS_A$    | $SS_A/\nu_A$       | $MS_A/MS_E$    | $\mathrm{CDF}^+(F_{0,A}, \nu_A, \nu_E)$     |
 | B       | $b-1$ | $SS_B$    | $SS_B/\nu_B$       | $MS_B/MS_E$    | $\mathrm{CDF}^+(F_{0,B}, \nu_B, \nu_E)$     |
-| AB      | $(a-1)(b-1)$)    | $SS_{AB}$ | $SS_{AB}/\nu_{AB}$ | $MS_{AB}/MS_E$ | $\mathrm{CDF}^+(F_{0,AB}, \nu_{AB}, \nu_E)$ |
-| Errore  | $ab(-1)$    | $SS_E$    | $SS_E/\nu_E$       | ---          | ---                                       |
+| AB      | $(a-1)(b-1)$    | $SS_{AB}$ | $SS_{AB}/\nu_{AB}$ | $MS_{AB}/MS_E$ | $\mathrm{CDF}^+(F_{0,AB}, \nu_{AB}, \nu_E)$ |
+| Errore  | $ab(r-1)$    | $SS_E$    | $SS_E/\nu_E$       | ---          | ---                                       |
 | Totale | $abn-1$      | $SS_\mathrm{tot}$ | $SS_\mathrm{tot}/\nu_\mathrm{tot}$ | --- | --- |
 
 
 ## Esempio
 
-Vogliamo studiare l'effetto della velocità di taglio (fattore $A$) e dell'angolo di spoglia (fattore $B$) di un utensile di tornitura sulla vita utensile
+Vogliamo studiare l'effetto dell'angolo di spoglia (fattore $A$) e della velocità di taglio (fattore $B$) di un utensile di tornitura sulla vita utensile (dati codificati, sottraendo una costante)
 
 I due fattori sono entrambi **quantitativi**; decidiamo di indagare tre livelli per ciascun fattore, ripetendo 2 volte ogni trattamento: piano fattoriale $2\cdot 3^2$
 
@@ -384,8 +455,8 @@ Si effettuano gli esperimenti secondo il *run order*
 
 Eseguendo gli esperimenti secondo il *run order* eventuali effetti **ignoti e incontrollati** si distribuiscono casualmente su tutti i trattamenti:
 
-* la varianza globale aumenta ($SS_\mathrm{tot}$)
-* l'effetto relativo dei fattori non viene alterato ($SS_X$)
+* finiscono nell'errore, aumentandone la varianza ($SS_E$)
+* non si confondono con gli effetti dei fattori, che non vengono distorti ($SS_X$)
 
 :::callout-note
 **Nota**: una *ripetizione* è una replica dell'intero esperimento, non della sola operazione di misura
@@ -408,7 +479,7 @@ df %>%
 
 :::columns
 :::column
-Formuliamo il modello di regressione completo di secondo grado:
+Formuliamo il modello di regressione completo, di secondo grado in ciascun fattore (9 coefficienti, tanti quanti i trattamenti):
 
 
 $$
@@ -487,14 +558,34 @@ anova(df.lm) %>% tibble() %>%
 :::
 :::
 
-Quindi l'equazione di regressione diventa: 
-$$
-\begin{aligned}
-\hat y = & \mu + \alpha_1 x_1 + \beta_1 x_2 + (\alpha\beta)_1x_1x_2 + \\
-         &  + \alpha_2x_1^2 + (\alpha\beta)_{1,2}x_1x_2^2 + \\
-         &  + (\alpha\beta)_{2,2}x_1^2x_2^2
-\end{aligned}
-$$
+Possiamo quindi eliminarli dal modello? Non necessariamente: $B^2$ è **contenuto** in $AB^2$ e $A^2B^2$, che sono significativi, e $A^2B$ è contenuto in $A^2B^2$
+
+
+## Riduzione del modello: principio di gerarchia
+
+:::columns
+:::column
+**Principio di gerarchia**: un termine nel modello porta con sé quelli di ordine inferiore che contiene ($AB^2 \Rightarrow A, B, B^2, AB$)
+
+* l'ANOVA di R è **sequenziale** (tipo I): il *p*-value di $B^2$ è calcolato *dati i termini precedenti*, non dice cosa succede togliendolo da un modello con $AB^2$
+* un modello non gerarchico **dipende dalla codifica** dei fattori
+
+Il confronto tra modelli annidati mostra che il ridotto è **significativamente peggiore**: teniamo il completo
+:::
+:::{.column style="font-size: 80%;"}
+```{r}
+#| echo: true
+df.red <- lm(Vita ~ Angolo*Velocità + I(Angolo^2) +
+  Angolo:I(Velocità^2) + I(Angolo^2):I(Velocità^2),
+  data=df)
+anova(df.red, df.lm)
+```
+
+:::{.callout-note .smaller}
+Una riga per modello: `Res.Df` e `RSS` sono GdL e $SS_E$ dei residui. La riga 2 dà la differenza di GdL (`Df`) e di $SS_E$ (`Sum of Sq`) e il test $F_0 = \frac{\Delta SS_E/\Delta\nu}{SS_{E,2}/\nu_2}$: *p*-value piccolo ⇒ i termini in più sono significativi
+:::
+:::
+:::
 
 
 ## Esempio --- passo 6.
@@ -502,49 +593,70 @@ $$
 :::column
 La **superficie di risposta** consente di identificare punti e direzioni notevoli:
 
-* Il punto S è un punto di sella, in cui il gradiente è nullo in qualsiasi direzione: punto stabile
+* Il punto S è un punto di **sella**: il gradiente è nullo (punto stazionario), ma la resa cresce in alcune direzioni e cala in altre
 * Nel punto P, le direzioni tangenti all'isoipsa sono **direzioni a resa costante**
-* Il punto M è un **massimo** della resa
-
-
+* Il punto M è il **massimo** della resa nel dominio sperimentale (sul bordo: oltre non abbiamo dati)
 
 :::
 :::{.column style="font-size: 65%;"}
 ```{r}
-p1 <- c(22.1, 164)
-p2 <- c(17.55, 145)
-p3 <- c(25.0, 150)
-rs <- expand.grid(
-  Angolo=seq(15,25,length.out=20), 
-  Velocità=seq(125,175,length.out=20))
-add_predictions(rs, df.lm) %>%
-  ggplot(aes(x=Angolo, y=Velocità, z=pred)) +
-  geom_contour_filled() +
-  geom_label(aes(x=p1[1], y=p1[2], label="S")) +
-  geom_label(aes(x=p2[1], y=p2[2], label="P")) +
-  geom_label(aes(x=p3[1], y=p3[2], label="M")) +
-  labs(color="Vita utensile") +
-  theme(legend.position = "bottom")
+pts <- tibble(
+  label=c("S", "P", "M"),
+  Angolo=c(22.1, 17.55, 25.0),
+  Velocità=c(164, 145, 150)) %>%
+  add_predictions(df.lm)
 ```
 
+::: {.content-visible when-format="revealjs"}
+```{r}
+#| eval: !expr knitr::is_html_output()
+#| out-width: "100%"
+sA <- seq(15, 25, length.out=31)
+sV <- seq(125, 175, length.out=31)
+z <- outer(sV, sA, \(v, a) predict(df.lm, data.frame(Angolo=a, Velocità=v)))
+plotly::plot_ly(width=620, height=500) %>%
+  plotly::add_surface(x=sA, y=sV, z=z, opacity=0.85, showscale=FALSE,
+    contours=list(z=list(show=TRUE, usecolormap=TRUE, project=list(z=TRUE)))) %>%
+  plotly::add_markers(data=df, x=~Angolo, y=~Velocità, z=~Vita,
+    marker=list(size=3, color="black"), name="dati") %>%
+  plotly::add_text(data=pts, x=~Angolo, y=~Velocità, z=~pred, text=~label,
+    textfont=list(size=18, color="red"), name="punti") %>%
+  plotly::layout(showlegend=FALSE, scene=list(zaxis=list(title="Vita"))) %>%
+  plotly::config(displayModeBar=FALSE)
+```
+:::
 
+::: {.content-visible when-format="pdf"}
+```{r}
+#| eval: !expr knitr::is_latex_output()
+expand.grid(
+  Angolo=seq(15,25,length.out=20),
+  Velocità=seq(125,175,length.out=20)) %>%
+  add_predictions(df.lm) %>%
+  ggplot(aes(x=Angolo, y=Velocità, z=pred)) +
+  geom_contour_filled() +
+  geom_label(aes(label=label), data=pts) +
+  labs(fill="Vita utensile")
+```
+Nella versione HTML la superficie è un modello 3D ruotabile, con i dati sperimentali e le isoipse proiettate sul piano di base.
+:::
 :::
 :::
 
 
 :::aside
-In generale, una superfifice di risposta è una **iper-superficie** in uno spazio $n+1$-dimensionale, dove $n$ è il numero di fattori
+In generale, una superficie di risposta è una **iper-superficie** in uno spazio $n+1$-dimensionale, dove $n$ è il numero di fattori
 :::
 
 ## Analisi di adeguatezza del modello
 
-Dopo aver eventualmente escluso alcuni effetti (ad esempio $B^2$ e $A^2B$) è necessario: 
+Ogni volta che si escludono degli effetti (rispettando il principio di gerarchia) è necessario:
 
 1. riformulare il modello
 2. analizzare i residui del nuovo modello
 3. confermare con una nuova ANOVA
 
-In particolare, l'analisi dei residui è detta **verifica di adeguatezza del modello** (*Model Adequacy Check*, MAC) e consiste dipicamente in:
+In particolare, l'analisi dei residui è detta **verifica di adeguatezza del modello** (*Model Adequacy Check*, MAC) e consiste tipicamente in:
 
 * verifica assenza di pattern nei residui in funzione dei fattori
 * verifica assenza di pattern nei residui in funzione dell'ordine di test
@@ -557,14 +669,55 @@ In particolare, l'analisi dei residui è detta **verifica di adeguatezza del mod
 :::{.column width=60%}
 I piani fattoriali in cui tutti i fattori hanno due livelli (basso e alto, -1 e +1 in unità codificate) sono di particolare interesse
 
-* consentono di regredire modelli soltanto del primo grado
+* consentono di regredire modelli soltanto del primo grado in ciascun fattore (più le interazioni)
 * richiedono il minimo delle prove
 * consentono comunque di definire la sensibilità del processo ai vari fattori, **escludendo i fattori non-significativi**
 * sono il punto di partenza di qualsiasi analisi di processi complessi
 :::
 
 :::{.column width=40%}
+```{r}
+# Yates label of each row of a ±1 design: letters at +1, "(1)" if none
+yates <- \(d) apply(d, 1, \(r) {
+  s <- paste0(tolower(names(d))[r > 0], collapse="")
+  if (s == "") "(1)" else s
+})
+cube <- expand.grid(A=c(-1, 1), B=c(-1, 1), C=c(-1, 1))
+# 3D 2^3 cube; one button per sign vector in `signs` (+1 red, -1 blue, 0 gray)
+cube3d <- function(signs, width=490, height=420) {
+  pal <- \(s) c("steelblue", "lightgray", "firebrick")[s + 2]
+  ij <- which(as.matrix(dist(cube, "manhattan")) == 2, arr.ind=TRUE)
+  ij <- ij[ij[, 1] < ij[, 2], ]
+  ed <- map_dfr(seq_len(nrow(ij)), \(k) rbind(cube[ij[k, ], ], NA))
+  buttons <- map(names(signs), \(n) list(label=n, method="restyle",
+    args=list(list(marker.color=list(pal(signs[[n]]))), list(1))))
+  plotly::plot_ly(width=width, height=height) %>%
+    plotly::add_paths(data=ed, x=~A, y=~B, z=~C, type="scatter3d",
+      mode="lines", line=list(color="gray", width=4)) %>%
+    plotly::add_trace(data=cube, x=~A, y=~B, z=~C, text=yates(cube),
+      type="scatter3d", mode="markers+text", textposition="top center",
+      marker=list(size=9, color=pal(signs[[1]]))) %>%
+    plotly::layout(showlegend=FALSE,
+      updatemenus=list(list(type="buttons", direction="right", x=0, y=1.05,
+        xanchor="left", buttons=buttons)),
+      scene=list(camera=list(eye=list(x=1.6, y=-1.6, z=1)))) %>%
+    plotly::config(displayModeBar=FALSE)
+}
+```
+
+::: {.content-visible when-format="revealjs"}
+```{r}
+#| eval: !expr knitr::is_html_output()
+#| out-width: "100%"
+with(cube, list(A=A, B=B, C=C, AB=A*B, AC=A*C, BC=B*C, ABC=A*B*C)) %>%
+  cube3d()
+```
+[Ogni effetto è un **contrasto**: media dei vertici $+$ (rossi) meno media dei vertici $-$ (blu)]{style="font-size: 60%;"}
+:::
+
+::: {.content-visible when-format="pdf"}
 ![](images/facplan1.png){width=350px}
+:::
 :::
 :::
 
@@ -584,26 +737,13 @@ I piani fattoriali in cui tutti i fattori hanno due livelli (basso e alto, -1 e 
 ### Matrice di progetto
 
 ```{r}
-lv <- c("-", "+")
-`%f*%` <- function(a, b) {
-  an <- ifelse(a=="-", -1, 1)
-  bn <- ifelse(b=="-", -1, 1)
-  ifelse(an*bn == -1, "-", "+")
-}
-dm <- expand.grid(
-  I="+",
-  A=lv,
-  B=lv,
-  C=lv
-) %>% 
-  mutate(AB=A%f*%B, .after=B) %>%
-  mutate(AC=A%f*%C, BC=B%f*%C, ABC=A%f*%B%f*%C) %>% 
-  mutate(I="+") %>%
-  mutate(trattamento=tolower(colnames(.)), .before="I")
-tr <- tolower(colnames(dm))
-dm$trattamento[1] <- "(1)"
+dm <- cube %>%
+  mutate(I=1, AB=A*B, AC=A*C, BC=B*C, ABC=A*B*C) %>%
+  select(I, A, B, AB, C, AC, BC, ABC) %>%
+  mutate(across(everything(), \(x) ifelse(x > 0, "+", "-"))) %>%
+  mutate(trattamento=yates(cube), .before=I)
 
-dm %>% 
+dm %>%
   select(trattamento, A, B, C) %>%   
   mutate(ripetizione=1, .after=trattamento) %>% 
   mutate(ordine=sample(n())) %>% 
@@ -624,7 +764,7 @@ dm %>%
 
 ## Piano fattoriale $2^n$
 
-La matrice degli effetti contiene le informazioni per calcolare gli **effetti** e le somme quadratiche $SS$ che, a loro volta, servono per completare la tabella ANOVA
+La matrice degli effetti consente di calcolare **effetti** e somme quadratiche $SS$ (per la tabella ANOVA); qui i simboli di Yates indicano la **somma** delle $r$ ripetizioni di ciascun trattamento
 
 :::columns
 :::column
@@ -641,9 +781,9 @@ $$
 Per le somme quadratiche:
 $$
 \begin{aligned}
-SS_A &=& \frac{(-(1)+a-b+ab)^2}{4r} \\
-SS_B &=& \frac{(-(1)-a+b+ab)^2}{4r} \\
-SS_{AB} &=& \frac{(+(1)-a-b+ab)^2}{4r}
+SS_A &= \frac{(-(1)+a-b+ab)^2}{4r} \\
+SS_B &= \frac{(-(1)-a+b+ab)^2}{4r} \\
+SS_{AB} &= \frac{(+(1)-a-b+ab)^2}{4r}
 \end{aligned}
 $$
 :::
@@ -664,10 +804,65 @@ y_{ijkl} = \mu + \alpha_{i} + \beta_{j} + (\alpha\beta)_{ij}+ \gamma_k + (\alpha
 $$
 e così via. 
 
-In R vedremo che questi modelli possono essere rispettivamente abbreviati come `Y~A*B` e `Y~A*B*C` e utilizzati per calcolare la tabella ANOVA
+In R questi modelli si scrivono rispettivamente `Y~A*B` e `Y~A*B*C` e si usano per calcolare la tabella ANOVA
 
 :::aside
 Esercizio: ricavare i modelli di regressione corrispondenti ai due modelli statistici sopra riportati
+:::
+
+## Piano fattoriale $2^2$ in R
+
+```{r}
+ex <- tibble(
+  A=rep(c(-1, 1, -1, 1), each=3),
+  B=rep(c(-1, -1, 1, 1), each=3),
+  Y=c(28, 25, 27, 36, 32, 32, 18, 19, 23, 31, 30, 29)
+)
+tot <- ex %>% group_by(A, B) %>% summarise(t=sum(Y), .groups="drop")
+```
+
+:::columns
+:::column
+Esempio: resa di un processo chimico in funzione della concentrazione di reagente ($A$: 15%, 25%) e della quantità di catalizzatore ($B$: 1, 2 kg), $r=3$ ripetizioni
+
+Fattori in unità codificate ($\pm 1$), quindi numerici: `lm()` e `anova()` come per qualsiasi modello lineare
+
+Verifica con il contrasto, usando i totali $(1)=`r tot$t[1]`$, $a=`r tot$t[3]`$, $b=`r tot$t[2]`$, $ab=`r tot$t[4]`$:
+$$
+SS_A = \frac{(-(1)+a-b+ab)^2}{4r} = \frac{`r with(tot, sum(A*t))`^2}{12} = `r round(with(tot, sum(A*t))^2/12, 2)`
+$$
+che coincide con la riga `A` della tabella
+:::
+:::{.column style="font-size: 80%;"}
+```{r}
+#| echo: true
+ex.lm <- lm(Y~A*B, data=ex)
+anova(ex.lm)
+```
+:::
+:::
+
+## Effetti e coefficienti di regressione
+
+:::columns
+:::column
+In unità codificate ogni coefficiente di regressione vale **metà dell'effetto**: l'effetto è la variazione da $-1$ a $+1$ (ampiezza 2), il coefficiente è la variazione per unità
+
+$$
+\hat y = `r coef(ex.lm)[1]` + `r round(coef(ex.lm)[2], 3)`\,x_A `r round(coef(ex.lm)[3], 3)`\,x_B + `r round(coef(ex.lm)[4], 3)`\,x_Ax_B
+$$
+
+$AB$ non è significativo: lo si elimina, si rifà la verifica di adeguatezza e si ottiene il modello ridotto
+
+Per tornare alle **unità fisiche** si sostituisce $x = \frac{X - \bar X}{\Delta X/2}$, es. $x_A = (A_\% - 20)/5$
+:::
+:::{.column style="font-size: 80%;"}
+```{r}
+#| echo: true
+2 * coef(ex.lm)[-1]   # effetti
+lm(Y~A+B, data=ex) %>% coef()
+```
+:::
 :::
 
 
@@ -683,7 +878,7 @@ La soluzione è stata proposta da C. Daniel e si basa sull'**ipotesi che almeno
 
 Quest'ipotesi è di solito ragionevole per i processi più complessi con $n$ elevato, proprio i casi in cui è particolarmente importante ridurre il numero di test
 
-L'idea è che gli **effetti non-significativi** siano statistiche calcolate su diversi sotto-campioni dello stesso campione omogeneo, e quindi siano normalmente distribuiti. Solo gli **effetti significativi** si dipartono dalla distribuzione normale degli altri
+L'idea: ogni effetto è un contrasto, cioè una combinazione lineare delle $N=2^n$ osservazioni; se l'effetto è nullo la sua stima è $\sim\mathcal N(0, 4\sigma^2/N)$, e i contrasti sono ortogonali, quindi **indipendenti**. Gli **effetti non-significativi** sono perciò un campione normale, e solo gli **effetti significativi** si discostano da questa distribuzione
 
 ## Metodo di Daniel
 
@@ -699,30 +894,17 @@ La tabella ANOVA va comunque calcolata su un **modello statistico lineare ridott
 :::column
 ```{r}
 daniel <- expand.grid(
-  An = c(-1, 1),
-  Bn = c(-1, 1), 
-  Cn = c(-1, 1),
-  Dn = c(-1, 1)
-) %>% 
-  mutate(A=factor(An), B=factor(Bn), 
-         C=factor(Cn), D=factor(Dn), .before=An) %>%
+  A = c(-1, 1),
+  B = c(-1, 1),
+  C = c(-1, 1),
+  D = c(-1, 1)
+) %>%
   mutate(Yield=c(
     45, 71, 48, 65, 68, 60, 80, 65,
     43, 100, 45, 104, 75, 86, 70, 96
   ))
 daniel.lm <- lm(Yield~A*B*C*D, data=daniel)
-c <- effects(daniel.lm)
-tibble(
-  term = names(c),
-  value = as.numeric(c)
-) %>% slice_tail(n=length(c)-1) %>%
-  ggplot(aes(sample=value)) +
-  geom_hline(aes(yintercept=value), color=gray(0.7)) +
-  geom_qq() + 
-  geom_qq_line() +
-  geom_label(aes(y=value, x=-3., label=term), hjust="left") +
-  coord_cartesian(xlim=c(-3,3)) + 
-  labs(x="Quantili teorici", y="Quantili campionari")
+adas.utils::daniel_plot_hn(daniel.lm)
 ```
 
 :::
@@ -745,29 +927,19 @@ $$
 Cioè possiamo già escludere che $B$ sia di fatto un fattore. In questo modo, anziché un piano fattoriale $2^4$ non replicato abbiamo a che fare con un $2^3$ replicato due volte (cioè $2\cdot 2^3$), per il quale possiamo eseguire una normale analisi ANOVA
 :::
 
-:::column
+:::{.column style="font-size: 80%;"}
 ```{r}
-tibble(
-  term = names(c),
-  value = as.numeric(c)
-) %>% slice_tail(n=length(c)-1) %>%
-  ggplot(aes(sample=value)) +
-  geom_hline(aes(yintercept=value), color=gray(0.7)) +
-  geom_qq() + 
-  geom_qq_line() +
-  geom_label(aes(y=value, x=-3., label=term), hjust="left") +
-  coord_cartesian(xlim=c(-3,3)) + 
-  labs(x="Quantili teorici", y="Quantili campionari")
+#| echo: true
+lm(Yield~A*C*D, data=daniel) %>% anova()
 ```
-
 :::
 :::
 
 # Trasformazioni
 
-In generale, se i residui di un modello lineare risultano non-normali, allora i *p*-value non possono essere calcolati a partire dalle $F_0$
+In generale, se i residui di un modello lineare risultano non-normali o con **varianza non costante**, allora i *p*-value non possono essere calcolati a partire dalle $F_0$
 
-Spesso, però, è possibile **trasformare** la risposta in modo da rendere normali i residui
+Spesso, però, è possibile **trasformare** la risposta in modo da rendere i residui normali e la loro varianza costante
 
 La trasformazione può essere una qualunque funzione analitica applicata alla risposta
 
@@ -801,9 +973,9 @@ Consideriamo i dati rappresentati in questo grafico
 
 Non ha importanza l'origine dei dati: limitiamoci a costruire un modello lineare dei dati
 
-$$ y_{ij} = \mu + x_i + \varepsilon_{ij}$$
+$$ y_{ij} = \mu + \tau_i + \varepsilon_{ij}$$
 
-Si noti come i residui non sembrano normali e che ci sono degli evidenti **pattern**
+Si noti come i residui non sembrano normali e che ci sono degli evidenti **pattern**: la dispersione cresce con la media
 :::
 
 :::column
@@ -842,13 +1014,13 @@ data %>%
 
 :::columns
 
-:::column
+:::{.column .smaller}
 Se osserviamo dal boxplot che la resa tende ad aumentare più che linearmente con $x$, possiamo pensare di riformulare il modello *trasformandolo* mediante un'elevazione al quadrato:
 
-$$ y_{ij} = (\mu + x_i + \varepsilon_{ij})^2$$
+$$ y_{ij} = (\mu + \tau_i + \varepsilon_{ij})^2$$
 Il modello non sembra più lineare, ma considerando che può essere riscritto come
 
-$$ \sqrt{y_{ij}} = \mu + x_i + \varepsilon_{ij}$$
+$$ \sqrt{y_{ij}} = \mu + \tau_i + \varepsilon_{ij}$$
 
 è evidente che si tratta ancora di un **modello lineare nei coefficienti**.
 :::
@@ -885,7 +1057,7 @@ data %>%
 :::
 
 :::aside
-In seguito a questa trasformazione è quindi evidente che il nuovo modello è più adeguato, con residui privi di pattern e più compatibili con una distribuzione normale
+In seguito a questa trasformazione è quindi evidente che il nuovo modello è più adeguato, con residui privi di pattern, di varianza costante (la trasformazione è **stabilizzatrice della varianza**) e più compatibili con una distribuzione normale
 :::
 
 
@@ -893,7 +1065,7 @@ In seguito a questa trasformazione è quindi evidente che il nuovo modello è pi
 
 Box e Cox hanno proposto un metodo per identificare la **miglior trasformazione** nella famiglia delle trasformazioni di potenza $y^* = y^\lambda$, con $y^*=\ln(y)$ quando $\lambda=0$
 
-Si calcola un grafico della **verosimiglianza logaritmica** $\mathcal{L}$ (*log-likelyhood*) della seguente $y^{(\lambda)}$:
+Si calcola un grafico della **verosimiglianza logaritmica** $\mathcal{L}$ (*log-likelihood*) della seguente $y^{(\lambda)}$:
 
 $$
 y_i^{(\lambda)} = 
@@ -902,25 +1074,38 @@ y_i^{(\lambda)} =
 \dot y \ln y_i & \lambda = 0
 \end{cases}, ~~~ \dot y = \exp\left[(1/n)\sum \ln y_i\right],~i=1, 2,\dots,n
 $$
-La verosimiglianza $\ln\mathcal{L}(\lambda|y)$ non è altro che la probabilità di estrarre un campione $y$ dato un certo parametro $\lambda$. Il suo massimo coincide col valore di $\lambda$ che rende il campione $y$ più normale.
+La verosimiglianza $\mathcal{L}(\lambda|y)$ è la densità di probabilità del campione osservato $y$, vista come funzione del parametro $\lambda$. Massimizzarla equivale a minimizzare la $SS_E$ del modello stimato su $y^{(\lambda)}$: il massimo indica la $\lambda$ che rende i **residui** più compatibili con una normale a varianza costante (il fattore $\dot y^{\lambda-1}$ rende confrontabili le $SS_E$ per diversi $\lambda$)
 
 ## Diagramma Box-Cox
+
+```{r}
+bc <- MASS::boxcox(data.lm, lambda=seq(-1, 2, 0.01), plotit=FALSE)
+bc_opt <- bc$x[which.max(bc$y)]
+bc_ci <- range(bc$x[bc$y >= max(bc$y) - qchisq(0.95, 1)/2])
+```
 
 :::columns
 
 :::column
-Il diagramma Box-Cox individua anche un intervallo corrispondente ad una variazione inferiore al 95%
+Il diagramma Box-Cox individua anche l'**intervallo di confidenza al 95%** per $\lambda$ (linee tratteggiate)
 
 Qualunque valore di $\lambda$ interno a questo intervallo è statisticamente equivalente
 
-Si sceglie quindi il valore includo nell'intervallo **e che rappresenta una trasformazione "comoda"**
+Si sceglie quindi il valore incluso nell'intervallo **e che rappresenta una trasformazione "comoda"**
 
-Ad es., se risultasse un $\lambda$ ottimale pari a 0.58, sceglierei comunque $\lambda=0.5$, che corrisponde alla trasformazione $y^*=\sqrt{y}$
+Qui $\lambda^*=`r bc_opt`$, IC $[`r bc_ci[1]`, `r bc_ci[2]`]$: si sceglie $\lambda=0.5$, cioè $y^*=\sqrt{y}$
 :::
 
 :::column
 ```{r}
-car::boxCox(data.lm)
+ll_min <- max(bc$y) - qchisq(0.95, 1)/2
+tibble(lambda=bc$x, logLik=bc$y) %>%
+  ggplot(aes(x=lambda, y=logLik)) +
+  geom_line() +
+  geom_hline(yintercept=ll_min, linetype=2) +
+  geom_vline(xintercept=c(bc_ci, bc_opt), linetype=2) +
+  annotate("label", x=2, y=ll_min, label="95%", hjust=1) +
+  labs(x=TeX("$\\lambda$"), y="log-likelihood")
 ```
 :::
 :::
@@ -929,23 +1114,104 @@ car::boxCox(data.lm)
 Ogni volta che un modello lineare è **sospetto** (in una **regressione** o nell'**analisi di un piano fattoriale**) è opportuno tentare con una trasformazione Box-Cox. Nei PF, a volte la trasformazione Box-Cox può **semplificare il modello** (cioè ridurre il numero di fattori o interazioni significativi)
 :::
 
+## Effetto di $\lambda$ sui residui
+
+```{r}
+# Box-Cox transform scaled by the geometric mean, so residuals are comparable across lambda
+gm <- exp(mean(log(data$resa)))
+bc_res <- map_dfr(seq(-0.5, 1.5, by=0.25), \(l) {
+  yl <- if (l == 0) gm * log(data$resa) else (data$resa^l - 1) / (l * gm^(l - 1))
+  tibble(lambda=l, x=data$x, residui=residuals(lm(yl ~ data$x)))
+})
+```
+
+:::columns
+:::column
+Residui del modello $y^{(\lambda)}_{ij} = \mu + \tau_i + \varepsilon_{ij}$ al variare di $\lambda$, per ciascun livello di $x$:
+
+* $\lambda = 1$ (nessuna trasformazione): la dispersione cresce con $x$
+* $\lambda \le 0.25$: la trasformazione è eccessiva e la dispersione si inverte (cala con $x$)
+* $\lambda \approx 0.5$: dispersione circa uniforme, coerente con il massimo del diagramma Box-Cox
+:::
+:::column
+::: {.content-visible when-format="revealjs"}
+```{r}
+#| eval: !expr knitr::is_html_output()
+#| out-width: "100%"
+p <- ggplot(bc_res, aes(x=x, y=residui, frame=lambda)) +
+  geom_hline(yintercept=0, color="gray") +
+  geom_point(size=2)
+plotly::ggplotly(p, width=620, height=450) %>%
+  plotly::animation_opts(frame=800, transition=400) %>%
+  plotly::animation_slider(currentvalue=list(prefix="λ = ")) %>%
+  plotly::config(displayModeBar=FALSE)
+```
+:::
+
+::: {.content-visible when-format="pdf"}
+```{r}
+#| eval: !expr knitr::is_latex_output()
+#| fig-height: 3
+bc_res %>% filter(lambda %in% c(0, 0.5, 1)) %>%
+  ggplot(aes(x=x, y=residui)) +
+  geom_hline(yintercept=0, color="gray") +
+  geom_point() +
+  facet_wrap(~lambda, labeller=label_both)
+```
+Nella versione HTML $\lambda$ varia con continuità da $-0.5$ a $1.5$ tramite un cursore.
+:::
+:::
+:::
+
+
 # Estensioni e frazionamenti
 
 Un piano fattoriale $2^n$ assume che la risposta sia lineare: quest'ipotesi va verificata **estendendo** il piano a più di 2 livelli
 
 Un piano fattoriale, anche $2^n$ non replicato, può risultare comunque troppo oneroso: in questi casi è possibile **frazionarlo**, cioè dividere per potenze di 2 il numero di trattamenti, pena la perdita di informazioni sulle interazioni più complesse
 
+## Punti centrali e test di curvatura
+
+:::columns
+:::column
+Si aggiungono al $2^n$ $n_C$ prove nel **punto centrale** (tutti i fattori a 0):
+
+* non alterano le stime degli effetti
+* le loro ripetizioni stimano l'**errore puro**, anche se i vertici non sono replicati
+* consentono il **test di curvatura**, con 1 GdL e $H_0: \sum_j \beta_{jj} = 0$:
+$$
+SS_\mathrm{curv} = \frac{n_F n_C (\bar y_F - \bar y_C)^2}{n_F + n_C}
+$$
+
+Se la curvatura è significativa serve un modello di secondo grado: si **estende** il piano (CCD)
+:::
+:::{.column style="font-size: 80%;"}
+Esempio: resa di un processo, $2^2$ con $n_C = 5$; `curv` vale 1 nei punti centrali
+
+```{r}
+#| echo: true
+cp <- tibble(
+  A = c(-1, 1, -1, 1, 0, 0, 0, 0, 0),
+  B = c(-1, -1, 1, 1, 0, 0, 0, 0, 0),
+  Y = c(39.3, 40.9, 40.0, 41.5,
+        40.3, 40.5, 40.7, 40.2, 40.6)) %>%
+  mutate(curv = as.numeric(A == 0))
+lm(Y ~ A*B + curv, data=cp) %>% anova()
+```
+:::
+:::
+
 ## Central Composite Design (CCD)
 
 :::columns
 :::column
-Verrebbe automatico **estendere** un PF da $2^2$ a $2^3$ per valutare gli effetti quadratici
+Verrebbe automatico **estendere** un PF da $2^2$ a $3^2$ per valutare gli effetti quadratici
 
-In questo modo, però, la **sensibilità** nelle direzioni assiali sarebbe inferiore alla sensibilità nelle direzioni diagonali, essendo l'intervallo di valutazione più piccolo nel primo caso
+In questo modo, però, la varianza della risposta prevista dipenderebbe dalla **direzione**: lungo le diagonali i punti sono più lontani dal centro ($\sqrt 2$) che lungo gli assi (1)
 
-Si preferisce quindi eseguire PF centrati con **simmetria rotazionale attorno all'origine**
+Si preferiscono quindi piani **ruotabili**: la varianza della previsione dipende solo dalla distanza dal centro
 
-Per due fattori, i punti assiali sono estesi a distanza $\sqrt{2}$ dall'origine; nel generico caso $n$-dimensionale la distanza è $(2^n)^{1/4}$
+Si aggiungono al $2^n$ (i vertici, $n_F$ punti) i **punti assiali** a distanza $\alpha = n_F^{1/4}$ dall'origine ($\sqrt 2$ per due fattori) e i punti centrali
 :::
 
 :::{.column style="text-align: center;"}
@@ -966,9 +1232,9 @@ Per due fattori, i punti assiali sono estesi a distanza $\sqrt{2}$ dall'origine;
 
 :::columns
 :::column
-Supponiamo di considerare **soltanto** i vertici opposti del PF in figura: $(1), ab, ac, bc$
+Supponiamo di considerare **soltanto** i vertici opposti del PF in figura: $(1), ab, ac, bc$ (nella versione HTML, pulsante $I=-ABC$)
 
-Stiamo considerando **metà del PF originale**, che comunque include tutti i livelli dei tre fattori
+Stiamo considerando **metà del PF originale**, che comunque include tutti i livelli dei tre fattori, ciascuno bilanciato (2 prove a $-$ e 2 a $+$)
 
 Sicuramente il frazionamento riduce la completezza del modello, ma consente di risparmiare molti test
 
@@ -978,7 +1244,18 @@ Sicuramente il frazionamento riduce la completezza del modello, ma consente di r
 :::
 
 :::{.column style="text-align: center;"}
-![](images/facplan1.png){width=350px }
+::: {.content-visible when-format="revealjs"}
+```{r}
+#| eval: !expr knitr::is_html_output()
+#| out-width: "100%"
+abc <- with(cube, A*B*C)
+list(`Completo`=rep(1, 8), `I=+ABC`=pmax(abc, 0), `I=-ABC`=pmax(-abc, 0)) %>%
+  cube3d(width=620, height=480)
+```
+:::
+::: {.content-visible when-format="pdf"}
+![](images/facplan1.png){width=350px}
+:::
 :::
 :::
 
@@ -1000,34 +1277,61 @@ dm %>%
 :::
 
 :::aside
-La matrice degli effetti per un PF frazionato $2^{n-1}$ più la relazione definente individuano univocamente un piano fattoriale frazionato
+Il piano completo $2^n$ più la relazione definente individuano univocamente il piano fattoriale frazionato $2^{n-1}$
 :::
 
 
 ## *Alias* e informazioni perdute
 
-In un PF frazionato $2^{3-1}$ con relazione definente $I=ABC$, consideriamo questi effetti:
+In un PF frazionato $2^{3-1}$ con relazione definente $I=ABC$ si testano solo $a, b, c, abc$. Nel piano completo, gli effetti $A$ e $BC$ sono:
 $$
 \begin{aligned}
-A  &= (-(1)+a-b+ab-c+ac-bc+abc)/(2r) \\
-BC &= (\underline{+(1)}+a-b\underline{-ab}-c\underline{-ac} \underline{+bc}+abc)/(2r)
+A  &= (\underline{-(1)}+a-b\underline{+ab}-c\underline{+ac}\underline{-bc}+abc)/(4r) \\
+BC &= (\underline{+(1)}+a-b\underline{-ab}-c\underline{-ac}\underline{+bc}+abc)/(4r)
 \end{aligned}
 $$
-Siccome i trattamenti sottolineati **non sono testati**, l'effetto $A$ risulta indistinguibile dall'effetto $BC$
+Siccome i trattamenti sottolineati **non sono testati**, nella frazione entrambi si stimano con lo stesso contrasto $(a-b-c+abc)/(2r)$: l'effetto $A$ risulta indistinguibile dall'effetto $BC$, e ciò che si stima è in realtà $\ell_A = A + BC$
 
 Si dice che $A$ **è in *alias*** con $BC$
 
-Data una certa relazione definente, le possibili strutture di alias possono essere ricavate dalla relazione stessa mediante un'**algebra** dedicata: $I\cdot X=X$, $X\cdot X = X$, $X\cdot Y=XY$.
+Data una certa relazione definente, le possibili strutture di alias possono essere ricavate dalla relazione stessa mediante un'**algebra** dedicata: $I\cdot X=X$, $X\cdot X = I$, $X\cdot Y=XY$.
 
-Quindi, risulta $A\cdot I=A\cdot ABC$ cioè $A=BC$, e altrettanto $B=AC$ e $C=AB$.
+Quindi, risulta $A\cdot I=A\cdot ABC = A^2BC$ cioè $A=BC$, e altrettanto $B=AC$ e $C=AB$.
 
 ## *Alias* e informazioni perdute
 
 Quindi, frazionando un PF si perdono informazioni: si perde la capacità di discriminare tra gli effetti in *alias*. È evidente che più lunga è la relazione definente, più elevato sarà il grado di interazioni in alias con gli effetti diretti (es. $A=BCDEF$)
 
-In virtù del **principio di sparsità degli effetti**, tuttavia, questa perdita di informazioni non è drammatica. Il **principio** dice che in un processo la significatività di interazioni di alto livello è via via meno probabile all'aumentare del numro di fattori che le compongono
+In virtù del **principio di sparsità degli effetti**, tuttavia, questa perdita di informazioni non è drammatica. Il **principio** dice che in un processo la significatività di interazioni di alto livello è via via meno probabile all'aumentare del numero di fattori che le compongono
 
 Di conseguenza, un alias $A=BCDEF$ può essere trascurato assumendo la significatività di $A$ piuttosto che quella di $BCDEF$ in virtù del PSdE
+
+## Costruire un $2^{n-1}$: generatori e risoluzione
+
+:::columns
+:::{.column style="font-size: 85%;"}
+* Si scrive il piano completo nei primi $n-1$ fattori (**fattori base**)
+* Il fattore aggiuntivo è il prodotto dei fattori base (**generatore**): es. $D=ABC$, da cui $I=D\cdot D=ABCD$
+* La **risoluzione** è la lunghezza della parola più corta nella relazione definente, e si indica in pedice: $2^{4-1}_{IV}$
+  * **III**: effetti principali in alias con interazioni a due fattori ($I=ABC$)
+  * **IV**: effetti principali liberi da interazioni a due; interazioni a due in alias tra loro ($I=ABCD$)
+  * **V**: effetti principali e interazioni a due liberi tra loro ($I=ABCDE$)
+:::
+:::{.column style="font-size: 80%;"}
+```{r}
+#| echo: true
+ff <- expand.grid(A=c(-1, 1), B=c(-1, 1),
+                  C=c(-1, 1)) %>%
+  mutate(D = A*B*C)
+```
+
+```{r}
+ff %>%
+  mutate(trattamento=yates(ff), .before=A) %>%
+  knitr::kable(align="lcccc")
+```
+:::
+:::
 
 ## PF Frazionati di tipo $2^{n-p}$
 
@@ -1037,14 +1341,74 @@ Per ogni frazionamento è necessario scegliere una nuova relazione definente
 
 Ad esempio, per $2^{7-2}$ si possono scegliere le RD $I=ABCDE$ e $I=CDEFG$
 
-Per queste due RD ne esiste una terza, dipendente: $I=ABFG$. Due qualsiasi di queste tre RD sono equivalenti
+Per queste due RD ne esiste una terza, dipendente: $I=ABCDE\cdot CDEFG=ABFG$. Due qualsiasi di queste tre RD sono equivalenti
 
 ### Minimum aberration design
 
-* Si generano tutte le possibili $p$-uple di relazioni definenti, completandole con la dipendente
-* Si conta il numero di lettere nelle $(p+1)$-uple (es. precedente: $\left<5,5,4\right>$)
+* Si generano tutte le possibili $p$-uple di relazioni definenti, completandole con le dipendenti (tutti i loro prodotti: $2^p-1$ parole in totale)
+* Si conta il numero di lettere di ciascuna parola (es. precedente: $\left<5,5,4\right>$, cioè risoluzione IV)
 * il *design* che minimizza il numero di stringhe con lunghezza minima è da preferire perché **ha meno alias**
 
+
+## Struttura degli alias in R
+
+:::columns
+:::column
+Il prodotto di due parole è l'insieme delle lettere **non in comune** ($X\cdot X=I$): bastano poche righe per ottenere la relazione definente completa e gli alias di qualunque effetto
+
+Per il $2^{7-2}$ dell'esempio precedente:
+
+* la parola più corta ha 4 lettere: **risoluzione IV**
+* $A$ è in alias solo con interazioni di ordine $\ge 3$
+* $AB$ è in alias con $FG$: due interazioni a due fattori sono indistinguibili
+:::
+:::{.column style="font-size: 80%;"}
+```{r}
+#| echo: true
+mul <- \(x, y) {
+  a <- strsplit(x, "")[[1]]
+  b <- strsplit(y, "")[[1]]
+  w <- sort(c(setdiff(a, b), setdiff(b, a)))
+  if (length(w)) paste(w, collapse="") else "I"
+}
+dr <- c("ABCDE", "CDEFG")
+(dr <- c(dr, mul(dr[1], dr[2])))
+sapply(c(A="A", AB="AB"), \(e) sapply(dr, \(w) mul(e, w)))
+```
+:::
+:::
+
+## Esempio: $2^{4-1}_{IV}$ sui dati di Daniel
+
+```{r}
+half <- daniel %>% filter(A*B*C*D == 1)   # I = ABCD: 8 prove su 16
+eff_half <- 2 * coef(lm(Yield ~ A*B*C, data=half))[-1]
+eff_full <- 2 * coef(daniel.lm)[-1]
+names(eff_full) <- gsub(":", "", names(eff_full))
+alias_tbl <- tibble(
+  effetto = gsub(":", "", names(eff_half)),
+  alias = map_chr(effetto, \(e) mul(e, "ABCD")),
+  `stima $2^{4-1}$` = eff_half,
+  `somma dal piano completo` = eff_full[effetto] + eff_full[alias]
+)
+```
+
+:::columns
+:::column
+Usiamo solo metà delle prove di Daniel: la frazione $I=ABCD$ (cioè $D=ABC$), di risoluzione IV
+
+Ogni stima è **esattamente** la somma dei due effetti in alias calcolati sul piano completo
+
+Gli effetti grandi sono $A$, $C$, $D$ (in alias con $ABC$), $AC+BD$ e $AD+BC$: per il principio di sparsità (e di gerarchia: $B$ è trascurabile) si attribuiscono ad $A, C, D, AC, AD$
+
+**Stesse conclusioni del piano completo, con metà delle prove**
+:::
+:::{.column style="font-size: 80%;"}
+```{r}
+alias_tbl %>% knitr::kable(digits=3, row.names=FALSE)
+```
+:::
+:::
 
 
 # Raccomandazioni finali
@@ -1056,10 +1420,10 @@ Per queste due RD ne esiste una terza, dipendente: $I=ABFG$. Due qualsiasi di qu
 * Iniziare con un $2^n$ per poi aumentarlo
 * Valutare l'opportunità di frazionamento e scegliere con attenzione le relazioni definenti
 * Eseguire **sempre** la verifica di adeguatezza del modello e raffinare il modello statistico di conseguenza
-* Discutere le interazione e gli effetti **solo dopo aver raffinato il modello**
+* Discutere le interazioni e gli effetti **solo dopo aver raffinato il modello**
 * Valutare gli effetti di *alias*
 
 ### Temi avanzati
-* *Blocking*
-* *Minimum Aberration Design*
-* Trasformazioni del modello e trasformazioni Box-Cox
+* *Blocking*: suddividere le prove in blocchi omogenei (es. giorni, lotti) confondendo il blocco con un'interazione di ordine elevato
+* Metodo della massima pendenza (*steepest ascent*) per spostare la regione sperimentale verso l'ottimo
+* Piani ottimali (es. *D-optimal*) per domini sperimentali irregolari
