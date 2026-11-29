@@ -8,14 +8,14 @@ institute: "Università di Trento, Dipartimento di Ingegneria Industriale"
 date: "`r Sys.time()`"
 date-format: "[*Ultimo aggiornamento:* ]DD/MM/YYYY"
 format: 
+  pbosetti_teaching_tmpl-revealjs:
+    number-sections: false
   pdf: 
     toc: true
     toc-title: "Indice"
     toc-depth: 2
     toc-numbered: true
     number-sections: true 
-  pbosetti_teaching_tmpl-revealjs:
-    number-sections: false
 revealjs-plugins:
   - tabset
 execute:
@@ -322,7 +322,7 @@ Nella versione HTML la superficie è un modello 3D ruotabile.
 :::
 
 :::callout-important
-**NOTA**: né la superficie di risposta né i grafici di interazione dànno alcuna informazione sulla **significatività statistica** degli effetti
+**NOTA**: né la superficie di risposta né i grafici di interazione danno alcuna informazione sulla **significatività statistica** degli effetti
 :::
 
 
@@ -345,16 +345,13 @@ $$
 \textrm{A)}~\left\{
 \begin{aligned}
 H_0&: \alpha_1 = \alpha_2 = \dots =\alpha_a = 0 \\
-H_1&: \alpha_i \ne 0\quad\textrm{per almeno un}~i
+H_1&: \alpha_i \ne 0~~\textrm{per almeno un}~i
 \end{aligned}
-\right.
-$$ 
-
-$$
+\right. \\
 \textrm{B)}~\left\{
 \begin{aligned}
 H_0&: \beta_1 = \beta_2 = \dots =\beta_b = 0 \\
-H_1&: \beta_j \ne 0\quad\textrm{per almeno un}~j
+H_1&: \beta_j \ne 0~~\textrm{per almeno un}~j
 \end{aligned}
 \right.
 $$
@@ -364,8 +361,8 @@ $$
 $$
 \textrm{AB)}~\left\{
 \begin{aligned}
-H_0&: (\alpha\beta)_{ij} =   0\quad \forall~(i,j) \\
-H_1&: (\alpha\beta)_{ij} \ne 0\quad \textrm{almeno una}~(i,j)
+H_0&: (\alpha\beta)_{ij} =   0~\forall~(i,j) \\
+H_1&: (\alpha\beta)_{ij} \ne 0~\textrm{per almeno una}~(i,j)
 \end{aligned}
 \right.
 $$
@@ -379,7 +376,7 @@ A queste coppie di ipotesi corrisponde una decomposizione della **somma quadrati
 La tabella ANOVA corrispondente è:
 
 | Effetto | $\nu$ (GdL) | $SS$        | $MS$                 | $F_0$              | *p*-value                                   |
-|---|------------|-----|-----|----|----------------------|
+|---|-----------------|---|--|--|----------|
 | A       | $a-1$ | $SS_A$    | $SS_A/\nu_A$       | $MS_A/MS_E$    | $\mathrm{CDF}^+(F_{0,A}, \nu_A, \nu_E)$     |
 | B       | $b-1$ | $SS_B$    | $SS_B/\nu_B$       | $MS_B/MS_E$    | $\mathrm{CDF}^+(F_{0,B}, \nu_B, \nu_E)$     |
 | AB      | $(a-1)(b-1)$    | $SS_{AB}$ | $SS_{AB}/\nu_{AB}$ | $MS_{AB}/MS_E$ | $\mathrm{CDF}^+(F_{0,AB}, \nu_{AB}, \nu_E)$ |
@@ -479,7 +476,7 @@ df %>%
 
 :::columns
 :::column
-Formuliamo il modello di regressione completo, di secondo grado in ciascun fattore (9 coefficienti, tanti quanti i trattamenti):
+Formuliamo il modello di regressione completo, di **secondo grado** in ciascun fattore (9 coefficienti, tanti quanti i trattamenti):
 
 
 $$
@@ -581,7 +578,7 @@ df.red <- lm(Vita ~ Angolo*Velocità + I(Angolo^2) +
 anova(df.red, df.lm)
 ```
 
-:::{.callout-note .smaller}
+:::{.callout-note}
 Una riga per modello: `Res.Df` e `RSS` sono GdL e $SS_E$ dei residui. La riga 2 dà la differenza di GdL (`Df`) e di $SS_E$ (`Sum of Sq`) e il test $F_0 = \frac{\Delta SS_E/\Delta\nu}{SS_{E,2}/\nu_2}$: *p*-value piccolo ⇒ i termini in più sono significativi
 :::
 :::
@@ -818,20 +815,56 @@ ex <- tibble(
   B=rep(c(-1, -1, 1, 1), each=3),
   Y=c(28, 25, 27, 36, 32, 32, 18, 19, 23, 31, 30, 29)
 )
-tot <- ex %>% group_by(A, B) %>% summarise(t=sum(Y), .groups="drop")
+tot <- ex %>% 
+  group_by(A, B) %>% 
+  summarise(
+    t=sum(Y), 
+    s = paste0(paste(Y, collapse="+"), "=", t),
+    .groups="drop") %>% 
+  mutate(tr = c("(1)", "b", "a", "ab"))
 ```
 
 :::columns
 :::column
 Esempio: resa di un processo chimico in funzione della concentrazione di reagente ($A$: 15%, 25%) e della quantità di catalizzatore ($B$: 1, 2 kg), $r=3$ ripetizioni
 
+Effetti:
+
+$$
+A = \frac{-(1)+a-b+ab}{2r} = \frac{`r with(tot, sum(A*t))`}{6} = `r round(with(tot, sum(A*t))/6, 2)` \\
+B = \frac{-(1)-a+b+ab}{2r} = \frac{`r with(tot, sum(B*t))`}{6} = `r round(with(tot, sum(B*t))/6, 2)` \\
+AB = \frac{+(1)-a-b+ab}{2r} = \frac{`r with(tot, sum(B*A*t))`}{6} = `r round(with(tot, sum(A*B*t))/6, 2)`
+$$
+
+
+:::
+
+:::column
+
+```{r}
+tot %>% 
+  mutate(across(A:B, factor)) %>% 
+  ggplot(aes(x=A, y=B)) + 
+  geom_label(aes(label=paste0(tr, "=", s)), size=5)
+```
+:::
+:::
+
+
+## Piano fattoriale $2^2$ in R
+
+:::columns
+:::column
+Somme quadratiche:
+
+$$
+SS_A = \frac{(-(1)+a-b+ab^2)}{4r} = `r round(with(tot, sum(A*t)^2)/12, 2)` \\
+SS_B = \frac{(-(1)-a+b+ab)^2}{4r} = `r round(with(tot, sum(B*t)^2)/12, 2)` \\
+SS_{AB} = \frac{(+(1)-a-b+ab)^2}{4r} = `r round(with(tot, sum(A*B*t)^2)/12, 2)`
+$$
+
 Fattori in unità codificate ($\pm 1$), quindi numerici: `lm()` e `anova()` come per qualsiasi modello lineare
 
-Verifica con il contrasto, usando i totali $(1)=`r tot$t[1]`$, $a=`r tot$t[3]`$, $b=`r tot$t[2]`$, $ab=`r tot$t[4]`$:
-$$
-SS_A = \frac{(-(1)+a-b+ab)^2}{4r} = \frac{`r with(tot, sum(A*t))`^2}{12} = `r round(with(tot, sum(A*t))^2/12, 2)`
-$$
-che coincide con la riga `A` della tabella
 :::
 :::{.column style="font-size: 80%;"}
 ```{r}
@@ -846,24 +879,32 @@ anova(ex.lm)
 
 :::columns
 :::column
+
 In unità codificate ogni coefficiente di regressione vale **metà dell'effetto**: l'effetto è la variazione da $-1$ a $+1$ (ampiezza 2), il coefficiente è la variazione per unità
 
 $$
 \hat y = `r coef(ex.lm)[1]` + `r round(coef(ex.lm)[2], 3)`\,x_A `r round(coef(ex.lm)[3], 3)`\,x_B + `r round(coef(ex.lm)[4], 3)`\,x_Ax_B
 $$
-
-$AB$ non è significativo: lo si elimina, si rifà la verifica di adeguatezza e si ottiene il modello ridotto
-
-Per tornare alle **unità fisiche** si sostituisce $x = \frac{X - \bar X}{\Delta X/2}$, es. $x_A = (A_\% - 20)/5$
 :::
 :::{.column style="font-size: 80%;"}
 ```{r}
 #| echo: true
-2 * coef(ex.lm)[-1]   # effetti
+2 * coef(ex.lm)   # effetti
 lm(Y~A+B, data=ex) %>% coef()
 ```
 :::
 :::
+
+$AB$ non è significativo: lo si elimina, si rifà la **verifica di adeguatezza** e si ottiene il modello ridotto `Y~A+B`
+
+
+::: {.callout-tip}
+### Unità fisiche e unità codificate
+Per tornare alle **unità fisiche** si sostituisce $x = \frac{X - \bar X}{\Delta X/2}$, es. $x_A = (A_\% - 20)/5$
+:::
+
+
+
 
 
 ## Piani fattoriali non replicati
@@ -1056,7 +1097,7 @@ data %>%
 :::
 :::
 
-:::aside
+:::callout-important
 In seguito a questa trasformazione è quindi evidente che il nuovo modello è più adeguato, con residui privi di pattern, di varianza costante (la trasformazione è **stabilizzatrice della varianza**) e più compatibili con una distribuzione normale
 :::
 
@@ -1185,8 +1226,10 @@ $$
 
 Se la curvatura è significativa serve un modello di secondo grado: si **estende** il piano (CCD)
 :::
-:::{.column style="font-size: 80%;"}
-Esempio: resa di un processo, $2^2$ con $n_C = 5$; `curv` vale 1 nei punti centrali
+:::{.column .smaller}
+:::panel-tabset
+### Esempio
+Resa di un processo, $2^2$ con $n_C = 5$; `curv` vale 1 nei punti centrali
 
 ```{r}
 #| echo: true
@@ -1198,6 +1241,25 @@ cp <- tibble(
   mutate(curv = as.numeric(A == 0))
 lm(Y ~ A*B + curv, data=cp) %>% anova()
 ```
+
+### Grafico
+
+```{r}
+cp.lm <- lm(Y ~ A*B, data=filter(cp, curv == 0))
+cp.pred <- expand.grid(
+  A=-1:1, B=-1:1
+) %>% 
+  add_predictions(cp.lm) 
+cp.pred %>% 
+  mutate(B=factor(B)) %>% 
+  ggplot(aes(x=A, y=pred, color=B, group=B)) +
+  geom_line() + 
+  geom_point(data=cp, aes(x=A, y=Y, color=factor(B)), size=3) +
+  labs(x="A", y="Resa", color="B")
+
+```
+
+:::
 :::
 :::
 
