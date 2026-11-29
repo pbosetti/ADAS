@@ -384,7 +384,7 @@ La tabella ANOVA corrispondente è:
 | B       | $b-1$ | $SS_B$    | $SS_B/\nu_B$       | $MS_B/MS_E$    | $\mathrm{CDF}^+(F_{0,B}, \nu_B, \nu_E)$     |
 | AB      | $(a-1)(b-1)$    | $SS_{AB}$ | $SS_{AB}/\nu_{AB}$ | $MS_{AB}/MS_E$ | $\mathrm{CDF}^+(F_{0,AB}, \nu_{AB}, \nu_E)$ |
 | Errore  | $ab(r-1)$    | $SS_E$    | $SS_E/\nu_E$       | ---          | ---                                       |
-| Totale | $abn-1$      | $SS_\mathrm{tot}$ | $SS_\mathrm{tot}/\nu_\mathrm{tot}$ | --- | --- |
+| Totale | $abr-1$      | $SS_\mathrm{tot}$ | $SS_\mathrm{tot}/\nu_\mathrm{tot}$ | --- | --- |
 
 
 ## Esempio
