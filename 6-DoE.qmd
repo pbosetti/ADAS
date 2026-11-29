@@ -8,7 +8,7 @@ institute: "Università di Trento, Dipartimento di Ingegneria Industriale"
 date: "`r Sys.time()`"
 date-format: "[*Ultimo aggiornamento:* ]DD/MM/YYYY"
 resources: 
-  - "iframe/laser-cutting-sim.html"
+  - "iframes/laser-cutting-sim.html"
 format: 
   pbosetti_teaching_tmpl-revealjs:
     number-sections: false
