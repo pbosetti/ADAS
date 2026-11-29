@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testa di taglio laser a fibra: esplorazione del processo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+<style>
+/* pbosetti Teaching design system — tokens inlined for a standalone iframe */
+:root{
+  --surface:#ffffff; --ink:#231e1d; --body:#322c2b; --muted:#6f6765; --rule:#d8d3d2;
+  --plate:#f2f0ed; --plate-edge:#c1bdba; --red:#8b1e20; --red-dark:#551112; --red-bright:#b02a2d;
+  --red-soft:#e1a6a3; --red-tint:#fae6e5; --red-wash:#fef4f4; --code-block-bg:#fbfaf9;
+  --blue:#154d8c; --blue-wash:#f2f6fb; --green:#196632; --green-wash:#f0f7f2; --teal:#076b6f;
+  --font-sans:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --stroke-hair:1px; --stroke-bar:3px; --stroke-quote:4px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--surface);overflow:hidden}
+body{font-family:var(--font-sans);color:var(--body);font-size:13.5px;line-height:1.35}
+b,strong{font-weight:650;color:var(--red)}
+#fit{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;flex:none;transform-origin:center center;background:var(--surface);display:flex;flex-direction:column}
+header{display:flex;align-items:flex-end;justify-content:space-between;padding:12px 16px 0;gap:16px}
+h1{font-weight:700;letter-spacing:-0.015em;color:var(--red);font-size:26px;margin:0;white-space:nowrap;line-height:1.15}
+.sub{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:2px}
+.h2bar{height:var(--stroke-bar);margin:8px 16px 0;background:linear-gradient(to right,var(--red) 18%,var(--rule) 18%);flex:none}
+main{flex:1;display:grid;grid-template-columns:790px minmax(0,1fr);gap:14px;padding:12px 16px 14px;min-height:0}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}
+#viewwrap{position:relative;height:452px;overflow:hidden;background:var(--plate);border:var(--stroke-hair) solid var(--plate-edge);flex:none}
+#view{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#view.drag{cursor:grabbing}
+.ov{position:absolute;display:flex;gap:6px;align-items:center}
+.ov.tl{top:10px;left:10px;flex-direction:column;align-items:flex-start;gap:4px}
+.ov.tr{top:10px;right:10px}
+.ov.bl{bottom:8px;left:10px;color:var(--muted);font-size:12px;font-style:italic}
+.chip{font-size:12px;color:var(--ink);background:rgba(255,255,255,.8);padding:1px 8px;display:flex;align-items:center;gap:6px;border-left:var(--stroke-bar) solid var(--rule)}
+.chip b{display:inline-block;width:10px;height:10px}
+.vbtn{font:600 12.5px var(--font-sans);color:var(--ink);background:var(--surface);border:var(--stroke-hair) solid var(--plate-edge);border-radius:0;padding:5px 10px;cursor:pointer;min-height:30px}
+.vbtn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.vbtn:hover{background:var(--red-tint)}
+.vbtn[aria-pressed="true"]:hover{background:var(--red-dark)}
+.panel{border:var(--stroke-hair) solid var(--rule);background:var(--surface);display:flex;flex-direction:column;min-height:0;flex:1}
+.tabs{display:flex;gap:2px;border-bottom:var(--stroke-hair) solid var(--rule);padding:0 8px}
+.tab{font:600 13px var(--font-sans);color:var(--muted);background:none;border:0;border-bottom:var(--stroke-bar) solid transparent;padding:8px 12px 6px;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--red);border-bottom-color:var(--red)}
+.tab:hover{color:var(--ink)}
+.tabbody{flex:1;padding:8px 12px;overflow:auto;min-height:0}
+.issues{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:5px 18px}
+.issues li{display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.dot{flex:none;width:9px;height:9px;margin-top:4px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 18px;font-size:13px}
+.nums div{display:flex;justify-content:space-between;gap:8px;border-bottom:var(--stroke-hair) solid var(--rule);padding:1px 0}
+.nums span:last-child{white-space:nowrap;font-family:var(--font-mono);font-size:12px;color:var(--blue)}
+.sens{display:grid;grid-template-columns:1fr 1fr;gap:3px 22px}
+.srow{display:grid;grid-template-columns:170px 1fr 50px;align-items:center;gap:8px;font-size:12.5px}
+.sbar{position:relative;height:14px;background:linear-gradient(to right,transparent calc(50% - .5px),var(--plate-edge) calc(50% - .5px),var(--plate-edge) calc(50% + .5px),transparent calc(50% + .5px))}
+.sbar i{position:absolute;height:6px}
+.sbar i.m{top:0;background:var(--red)}
+.sbar i.p{bottom:0;background:var(--blue)}
+.srow .val{font-family:var(--font-mono);font-size:11px;text-align:right;color:var(--muted)}
+.legend{font-size:12px;color:var(--muted);margin-top:4px;display:flex;gap:14px}
+.legend b{display:inline-block;width:14px;height:6px;margin-right:4px;vertical-align:middle}
+#chart{width:100%;height:100%;display:block}
+.ctrls{border:var(--stroke-hair) solid var(--rule);background:var(--surface);padding:6px 12px 6px}
+.ghead{font-weight:700;letter-spacing:-0.015em;color:var(--red);font-size:15px;margin:4px 0 2px;display:flex;justify-content:space-between;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}
+.sl{display:flex;flex-direction:column;padding:2px 0 3px}
+.sl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;gap:6px}
+.sl .top label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sl .top output{font-family:var(--font-mono);font-size:12px;color:var(--blue);white-space:nowrap}
+.sl input{width:100%;margin:2px 0 0;accent-color:var(--red);height:18px}
+.seg{display:inline-flex;border:var(--stroke-hair) solid var(--plate-edge)}
+.seg button{font:600 12.5px var(--font-sans);border:0;background:var(--surface);color:var(--ink);padding:4px 12px;cursor:pointer;min-height:28px}
+.seg button[aria-pressed="true"]{background:var(--red);color:#fff}
+.seg button:not([aria-pressed="true"]):hover{background:var(--red-tint)}
+select{font:13px var(--font-sans);padding:5px 8px;border:var(--stroke-hair) solid var(--plate-edge);border-radius:0;background:var(--surface);color:var(--ink);min-height:32px}
+.presetlbl{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.res{border:var(--stroke-hair) solid var(--rule);background:var(--surface);padding:10px 12px;flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+.verdict{display:flex;align-items:center;gap:12px;border-left:var(--stroke-quote) solid var(--red);background:var(--red-wash);padding:6px 10px}
+.qnum{font-weight:700;letter-spacing:-0.015em;font-size:34px;line-height:1;min-width:66px}
+.qtxt{font-weight:700;font-size:16px;color:var(--ink)}
+.qsub{font-size:12px;color:var(--muted)}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
+.bar .lbl{display:flex;justify-content:space-between;font-size:12.5px}
+.bar .lbl span:last-child{font-family:var(--font-mono);font-size:12px}
+.bar .trk{height:7px;background:var(--plate);margin-top:2px}
+.bar .trk i{display:block;height:100%}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{background:var(--plate);border:var(--stroke-hair) solid var(--plate-edge);padding:6px 8px}
+.tile .k{font-size:11.5px;color:var(--muted)}
+.tile .v{font-weight:700;font-size:18px;color:var(--ink);white-space:nowrap}
+.tile .v small{font-size:11.5px;font-weight:400;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage">
+  <header>
+    <div>
+      <h1>Testa di taglio laser a fibra: esplorazione del processo</h1>
+      <div class="sub">Modello semplificato (bilancio energetico + regole empiriche): mostra le tendenze, non serve a impostare una macchina.</div>
+    </div>
+    <label class="presetlbl">Esempio
+      <select id="preset" aria-label="Carica un esempio"></select>
+    </label>
+  </header>
+  <div class="h2bar" aria-hidden="true"></div>
+  <main>
+    <div class="col">
+      <div id="viewwrap">
+        <canvas id="view" role="img" aria-label="Vista 3D della testa di taglio, del fascio laser, del getto di gas e del solco"></canvas>
+        <div class="ov tl" aria-hidden="true">
+          <span class="chip"><b style="background:#b02a2d"></b>laser (falsi colori, λ ≈ 1,07 µm)</span>
+          <span class="chip"><b style="background:#6f9fd6"></b>gas di assistenza</span>
+          <span class="chip"><b style="background:#d9861a"></b>fuso espulso / scintille</span>
+        </div>
+        <div class="ov tr">
+          <button class="vbtn" id="bCut" aria-pressed="true">Spaccato</button>
+          <button class="vbtn" id="bPause" aria-pressed="false">Pausa</button>
+          <button class="vbtn" id="bView">Ripristina vista</button>
+        </div>
+        <div class="ov bl">Trascina per ruotare · rotella per lo zoom · fascio e solco disegnati 3× più larghi del reale</div>
+      </div>
+      <div class="panel">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" data-t="diag" aria-selected="true">Diagnosi</button>
+          <button class="tab" role="tab" data-t="win" aria-selected="false">Finestra di processo</button>
+          <button class="tab" role="tab" data-t="sens" aria-selected="false">Sensibilità</button>
+          <button class="tab" role="tab" data-t="nums" aria-selected="false">Grandezze derivate</button>
+        </div>
+        <div class="tabbody" id="t-diag"><ul class="issues" id="issues"></ul></div>
+        <div class="tabbody" id="t-win" hidden style="padding:4px 8px"><canvas id="chart" aria-label="Finestra di processo: velocità in funzione dello spessore"></canvas></div>
+        <div class="tabbody" id="t-sens" hidden>
+          <div class="sens" id="sens"></div>
+          <div class="legend"><span><b style="background:var(--red)"></b>parametro −10 % del suo intervallo</span><span><b style="background:var(--blue)"></b>parametro +10 % del suo intervallo</span><span>barra = variazione dell'indice di qualità</span><span id="gasSwap"></span></div>
+        </div>
+        <div class="tabbody" id="t-nums" hidden><div class="nums" id="nums"></div></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="ctrls" id="ctrls">
+        <div class="ghead">Laser e ottica</div>
+        <div class="grid2" id="g-laser"></div>
+        <div class="ghead">Gas di assistenza e ugello
+          <span class="seg" role="group" aria-label="Tipo di gas">
+            <button id="gN2" aria-pressed="true">N₂ · inerte</button>
+            <button id="gO2" aria-pressed="false">O₂ · ossidante</button>
+          </span>
+        </div>
+        <div class="grid2" id="g-gas"></div>
+        <div class="ghead">Moto e materiale</div>
+        <div class="grid2" id="g-cut"></div>
+      </div>
+      <div class="res" aria-live="polite">
+        <div class="verdict">
+          <div class="qnum" id="qnum">–</div>
+          <div><div class="qtxt" id="qtxt">–</div><div class="qsub">Indice di qualità del taglio, 0–100</div></div>
+        </div>
+        <div class="bars" id="bars"></div>
+        <div class="tiles" id="tiles"></div>
+      </div>
+    </div>
+  </main>
+</div></div>
+
+<script>
+"use strict";
+/* ---------------- parameters ---------------- */
+const PARAMS=[
+ {k:'P', g:'laser',label:'Potenza laser',unit:'kW',min:1,max:12,step:0.1,d:1},
+ {k:'d0',g:'laser',label:'Ø dello spot nel fuoco',unit:'µm',min:50,max:400,step:5,d:0},
+ {k:'zf',g:'laser',label:'Fuoco (0 = superficie)',unit:'mm',min:-15,max:5,step:0.1,d:1},
+ {k:'R', g:'laser',label:'Riflettività superficiale',unit:'',min:0.3,max:0.97,step:0.01,d:2},
+ {k:'pg',g:'gas',label:'Pressione del gas',unit:'bar',min:0.2,max:25,step:0.1,d:1},
+ {k:'dn',g:'gas',label:'Diametro dell\'ugello',unit:'mm',min:0.8,max:5,step:0.1,d:1},
+ {k:'s', g:'gas',label:'Altezza dell\'ugello',unit:'mm',min:0.2,max:5,step:0.05,d:2},
+ {k:'v', g:'cut',label:'Velocità di taglio',unit:'m/min',min:0.2,max:40,log:true,d:1},
+ {k:'t', g:'cut',label:'Spessore della lamiera',unit:'mm',min:0.5,max:25,step:0.5,d:1},
+];
+const PRESETS=[
+ {name:'Acciaio al carbonio 4 mm · N₂ (fusione)',p:{P:4,d0:100,zf:-2,R:0.6,gas:'N2',pg:14,dn:2,s:0.8,v:9,t:4}},
+ {name:'Acciaio al carbonio 10 mm · O₂ (ossitaglio)',p:{P:4,d0:150,zf:0,R:0.6,gas:'O2',pg:0.6,dn:1.5,s:1.0,v:2.0,t:10}},
+ {name:'Inox 8 mm · N₂ ad alta pressione',p:{P:6,d0:150,zf:-5,R:0.65,gas:'N2',pg:18,dn:3,s:0.8,v:4.5,t:8}},
+ {name:'Alluminio 4 mm · N₂',p:{P:4,d0:100,zf:-2.5,R:0.85,gas:'N2',pg:14,dn:2.5,s:0.7,v:2.5,t:4}},
+ {name:'Lamiera sottile 1 mm · N₂ ad alta velocità',p:{P:3,d0:80,zf:-0.5,R:0.6,gas:'N2',pg:10,dn:1.5,s:0.6,v:30,t:1}},
+ {name:'Problema: ugello troppo distante',p:{P:4,d0:100,zf:-2,R:0.6,gas:'N2',pg:14,dn:2,s:4.5,v:9,t:4}},
+ {name:'Problema: ossitaglio troppo lento',p:{P:4,d0:150,zf:0,R:0.6,gas:'O2',pg:0.6,dn:1.5,s:1.0,v:0.5,t:10}},
+];
+let S={...PRESETS[0].p};
+
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const GAS={N2:{Rg:297,rhoN:1.25},O2:{Rg:260,rhoN:1.43}};
+
+/* ---------------- approximate process model ---------------- */
+function beamDeff(p,zf){
+  const ox=p.gas==='O2', w0=p.d0/2000, zR=w0*w0/1.5e-3;
+  let sd=0,sw=0;
+  for(let i=0;i<=20;i++){const f=i/20, wt=ox?1-0.7*f:1, z=-f*p.t; sd+=wt*2*w0*Math.sqrt(1+((z-zf)/zR)**2); sw+=wt;}
+  return sd/sw;
+}
+function model(p){
+  const ox=p.gas==='O2', t=p.t;
+  const BPP=1.5e-3;                         // beam parameter product, mm·rad
+  const w0=p.d0/2000, th=BPP/w0, zR=w0/th;  // waist radius, half divergence, Rayleigh length (mm)
+  const w=z=>w0*Math.sqrt(1+((z-p.zf)/zR)**2);
+  const dTop=2*w(0), dBot=2*w(-t);
+  const dEff=beamDeff(p,p.zf);
+  let dOpt=1e9, zOpt=0;
+  for(let i=0;i<=30;i++){const z=1-i*(t+1)/30; const d=beamDeff(p,z); if(d<dOpt){dOpt=d;zOpt=z;}}
+  const wk0=dEff*(ox?1.35:1.05)+0.02;       // kerf width (mm), O2 burns wider
+  const dNoz=2*w(p.s);
+  const clip=clamp((dNoz-0.8*p.dn)/(0.5*p.dn),0,0.6);
+  const Peff=p.P*1000*(1-clip);
+  const Itop=Peff/(Math.PI*(dTop/10)**2/4); // W/cm²
+  const Ith=ox?2e5:1e6, fI=Itop>=Ith?1:(Itop/Ith)**2;
+  const N=1+0.12*Math.min(t/wk0,40);         // effective number of reflections in the kerf
+  const A=1-Math.pow(p.R,N);
+  const Pabs=A*Peff*fI, Pcond=700*Math.sqrt(t);
+  const oxf=ox?clamp(p.pg/0.3,0,1):0;
+  const Ev=16*(1-0.45*oxf);                  // J/mm³ to melt (and partly burn) the kerf volume
+  const vmax=Math.max(0,Pabs-Pcond)/(Ev*t*wk0)*0.06; // m/min
+  const u=vmax>1e-3?p.v/vmax:99;
+  // gas jet
+  const pa=p.pg+1.013, choked=pa/1.013>1.89;
+  const Lc=p.dn*(0.5+0.12*Math.sqrt(pa));
+  let fs=p.s<=Lc?1:Math.exp(-(p.s-Lc)/(1.5*p.dn));
+  const mach=pa>3.8, xM=mach?0.67*p.dn*Math.sqrt(pa/1.013):null;
+  const machAbove=mach&&xM<p.s;
+  if(machAbove) fs*=0.7;
+  const pk=p.pg*fs;
+  const An=Math.PI*(p.dn/1000)**2/4, g=GAS[p.gas];
+  const mdot=choked?0.85*An*pa*1e5*Math.sqrt(1.4/(g.Rg*293))*0.5787:0.85*An*Math.sqrt(2*1.2*p.pg*1e5);
+  const Q=mdot/g.rhoN*3600;
+  const kap=ox?30:1.4;
+  const Cej=kap*pk*Math.sqrt(Math.min(1,wk0/p.dn))/t/Math.sqrt(clamp(u,0.3,1.5));
+  const burn=ox?clamp(Math.max((0.45-u)/0.45,(p.pg-3)/4),0,1):0;
+  const heat=!ox?clamp((0.3-u)/0.3,0,1):0;
+  const wk=wk0*(1+1.2*burn+0.3*heat);
+  const through=vmax>1e-3&&u<=1;
+  const depth=vmax<=1e-3?0.05*t:(through?t:t/u);
+  const lagTan=0.08+0.9*Math.min(u,1)**2;
+  // scores
+  let sDross=clamp((Cej-0.4)/0.8,0,1);
+  if(u>0.85) sDross*=clamp(1-(u-0.85)/0.3,0.2,1);
+  sDross*=1-0.4*heat;
+  const focusPen=clamp((dEff/dOpt-1.15)*0.5,0,0.4);
+  const sRough=clamp(1-Math.max(0,Math.abs(u-0.7)-0.1)*0.9-0.8*burn-focusPen-(p.s<0.4?0.15:0)-(sDross<0.5?0.15:0),0,1);
+  const sKerf=clamp(1.4-0.2*wk/(p.d0/1000)-0.3*heat-0.3*burn,0,1);
+  const sPen=through?1:clamp(depth/t,0,1);
+  const Qi=through?100*Math.pow(sDross,0.45)*Math.pow(sRough,0.35)*Math.pow(sKerf,0.2):0;
+  return {ox,w0,th,zR,dTop,dBot,dEff,dOpt,zOpt,wk,wk0,dNoz,clip,Peff,Itop,Ith,fI,A,N,Pabs,Pcond,Ev,vmax,u,
+          pa,choked,Lc,fs,mach,xM,machAbove,pk,Q,Cej,burn,heat,through,depth,lagTan,
+          sDross,sRough,sKerf,sPen,focusPen,Qi};
+}
+
+/* ---------------- UI build ---------------- */
+const $=id=>document.getElementById(id);
+const fmt=(x,d)=>Number.isFinite(x)?x.toFixed(d).replace('.',','):'–';
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sci=(x,d)=>{if(!(x>0))return '0'; const e=Math.floor(Math.log10(x)); const m=x/Math.pow(10,e); return (d?fmt(m,d)+' · ':'')+'10'+String(e).split('').map(c=>SUP[c]).join('');};
+const toSl=(P,v)=>P.log?Math.round(1000*Math.log(v/P.min)/Math.log(P.max/P.min)):v;
+const fromSl=(P,x)=>P.log?P.min*Math.pow(P.max/P.min,x/1000):parseFloat(x);
+const inputs={};
+for(const P of PARAMS){
+  const row=document.createElement('div'); row.className='sl';
+  const id='in-'+P.k;
+  row.innerHTML=`<div class="top"><label for="${id}">${P.label}</label><output id="o-${P.k}"></output></div>
+    <input type="range" id="${id}" min="${P.log?0:P.min}" max="${P.log?1000:P.max}" step="${P.log?1:P.step}">`;
+  $('g-'+P.g).appendChild(row);
+  const el=row.querySelector('input'); inputs[P.k]=el;
+  el.addEventListener('input',()=>{S[P.k]=fromSl(P,el.value); $('preset').value=''; update();});
+}
+const sel=$('preset');
+sel.innerHTML='<option value="">— personalizzato —</option>'+PRESETS.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');
+sel.value='0';
+sel.addEventListener('change',()=>{if(sel.value!==''){S={...PRESETS[+sel.value].p}; syncInputs(); update();}});
+function syncInputs(){for(const P of PARAMS) inputs[P.k].value=toSl(P,S[P.k]);}
+$('gN2').onclick=()=>{S.gas='N2';$('preset').value='';update();};
+$('gO2').onclick=()=>{S.gas='O2';$('preset').value='';update();};
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>{x.setAttribute('aria-selected',x===b);$('t-'+x.dataset.t).hidden=x!==b;});
+  if(b.dataset.t==='win') drawChart();
+}));
+let cutaway=true, paused=false;
+$('bCut').onclick=()=>{cutaway=!cutaway;$('bCut').setAttribute('aria-pressed',cutaway);};
+$('bPause').onclick=()=>{paused=!paused;$('bPause').setAttribute('aria-pressed',paused);};
+$('bView').onclick=()=>{cam={...CAM0};};
+
+const COL={good:'#196632',warn:'#c76b2b',bad:'#8b1e20',info:'#154d8c'};
+const sc=x=>x>=0.75?COL.good:x>=0.45?COL.warn:COL.bad;
+let M=model(S);
+
+function update(){
+  M=model(S);
+  for(const P of PARAMS) $('o-'+P.k).textContent=fmt(S[P.k],P.d)+(P.unit?' '+P.unit:'');
+  $('gN2').setAttribute('aria-pressed',S.gas==='N2'); $('gO2').setAttribute('aria-pressed',S.gas==='O2');
+  // verdict
+  const q=M.Qi;
+  $('qnum').textContent=fmt(q,0);
+  $('qnum').style.color=!M.through?COL.bad:q>=75?COL.good:q>=45?'#322c2b':COL.bad;
+  $('qtxt').textContent=!M.through?'Taglio non passante':q>=75?'Buon taglio':q>=45?'Accettabile, con difetti':'Taglio scadente';
+  // bars
+  const bars=[['Penetrazione',M.sPen],['Bordo inferiore senza bava',M.through?M.sDross:0],['Finitura del bordo',M.through?M.sRough:0],['Solco stretto / ZTA ridotta',M.through?M.sKerf:0]];
+  $('bars').innerHTML=bars.map(([l,v])=>`<div class="bar"><div class="lbl"><span>${l}</span><span>${fmt(v*100,0)}</span></div><div class="trk"><i style="width:${v*100}%;background:${sc(v)}"></i></div></div>`).join('');
+  const tiles=[['Velocità max passante',fmt(M.vmax,M.vmax<10?2:1),'m/min'],['Rapporto v / v<sub>max</sub>',M.u>9?'> 9':fmt(M.u,2),''],['Larghezza del solco',fmt(M.wk*1000,0),'µm'],['Consumo di gas',fmt(M.Q,M.Q<10?1:0),'Nm³/h']];
+  $('tiles').innerHTML=tiles.map(([k,v,u])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v} <small>${u}</small></div></div>`).join('');
+  // issues
+  const I=[];
+  if(M.vmax<=1e-3) I.push(['bad',`La potenza assorbita (${fmt(M.Pabs/1000,2)} kW) non copre nemmeno le perdite per conduzione (${fmt(M.Pcond/1000,2)} kW): nessun taglio a qualsiasi velocità.`]);
+  else if(!M.through) I.push(['bad',`Troppo veloce: v è ${fmt(M.u,2)}× la velocità massima di taglio passante (${fmt(M.vmax,2)} m/min). Il solco arriva solo a ≈ ${fmt(M.depth,1)} mm e il fuso risale verso l\'alto.`]);
+  if(M.fI<1) I.push(['bad',`L\'intensità in superficie (${sci(M.Itop,1)} W/cm²) è sotto i ≈ ${sci(M.Ith,0)} W/cm² necessari per ${M.ox?'innescare l\'ossidazione':'avviare il taglio per fusione'}: spot troppo grande o fuoco troppo lontano.`]);
+  if(M.clip>0) I.push(['warn',`Il fascio (Ø ${fmt(M.dNoz,2)} mm all\'uscita dell\'ugello) tocca il foro da ${fmt(S.dn,1)} mm: si perde il ${fmt(M.clip*100,0)} % della potenza e l\'ugello si scalda.`]);
+  if(M.fs<0.85) I.push(['warn',`La distanza ugello–lamiera (${fmt(S.s,2)} mm) supera il nucleo del getto (≈ ${fmt(M.Lc,1)} mm): nel solco arriva solo il ${fmt(M.fs*100,0)} % della pressione.`]);
+  if(M.machAbove) I.push(['info',`Getto sottoespanso: un disco di Mach si forma ${fmt(M.xM,1)} mm sotto l\'ugello, sopra la lamiera, e le perdite d\'urto riducono la pressione nel solco.`]);
+  if(M.through&&M.sDross<0.6) I.push(['warn',`Espulsione del fuso debole (indice ${fmt(M.Cej,2)}): bava sul bordo inferiore. Aumenta la pressione, avvicina l\'ugello, usa un ugello più grande o taglia più lentamente.`]);
+  if(M.burn>0.05) I.push(['bad',`Autocombustione dell\'ossigeno: ${M.u<0.45?'velocità troppo bassa rispetto alla reazione esotermica':'pressione di O₂ troppo alta'}. Il solco si allarga a ${fmt(M.wk*1000,0)} µm e il bordo diventa rugoso.`]);
+  if(M.heat>0.05) I.push(['warn','Troppo lento per il taglio con gas inerte: l\'eccesso di apporto termico allarga il solco e la zona termicamente alterata.']);
+  if(M.through&&M.u>0.85) I.push(['warn',`Vicino al limite di velocità: le striature sono inclinate di ≈ ${fmt(Math.atan(M.lagTan)*180/Math.PI,0)}° e aumentano bava e rugosità.`]);
+  if(M.focusPen>0.08) I.push(['warn',`Fuoco lontano dall\'ottimo: il diametro medio del fascio nel solco è ${fmt(M.dEff*1000,0)} µm, contro ${fmt(M.dOpt*1000,0)} µm con z<sub>f</sub> ≈ ${fmt(M.zOpt,1)} mm.`]);
+  if(S.R>0.88) I.push(['warn',`Riflettività elevata: assorbività efficace solo ${fmt(M.A,2)}, e la retroriflessione può danneggiare la sorgente in fibra.`]);
+  if(M.ox&&S.R>0.8) I.push(['info','Il contributo termico dell\'O₂ è modellato per il ferro. Su Al e Cu l\'ossido è refrattario: in pratica questi metalli si tagliano con N₂.']);
+  if(S.s<0.4) I.push(['warn','Ugello molto vicino: rischio di spruzzi sull\'ugello, collisioni e controllo capacitivo della quota instabile.']);
+  if(!M.ox&&M.through) I.push(['info',`Il taglio per fusione con N₂ dà un bordo lucido e senza ossidi, al prezzo di ${fmt(M.Q,0)} Nm³/h di gas.`]);
+  if(M.ox&&M.through&&M.burn<0.05) I.push(['info','L\'O₂ aggiunge la reazione esotermica Fe → FeO: più spessore per kW, ma il bordo esce ossidato.']);
+  if(I.filter(i=>i[0]!=='info').length===0) I.unshift(['good','Dentro la finestra di processo: taglio passante stabile.']);
+  $('issues').innerHTML=I.map(([s,t])=>`<li><span class="dot" style="background:${COL[s]}"></span><span>${t}</span></li>`).join('');
+  // numbers
+  const nums=[
+    ['Ø spot nel fuoco',fmt(S.d0,0)+' µm'],['Lunghezza di Rayleigh z<sub>R</sub>',fmt(M.zR,2)+' mm'],['Semi-divergenza',fmt(M.th*1000,1)+' mrad'],
+    ['Ø fascio in superficie',fmt(M.dTop*1000,0)+' µm'],['Ø fascio sul fondo',fmt(M.dBot*1000,0)+' µm'],['Ø medio del fascio nel solco',fmt(M.dEff*1000,0)+' µm'],
+    ['Posizione ottima del fuoco',fmt(M.zOpt,1)+' mm'],['Intensità in superficie',sci(M.Itop,2)+' W/cm²'],['Riflessioni nel solco',fmt(M.N,1)],
+    ['Assorbività',fmt(M.A,2)],['Potenza assorbita',fmt(M.Pabs/1000,2)+' kW'],['Perdite per conduzione',fmt(M.Pcond/1000,2)+' kW'],
+    ['Energia per unità di volume',fmt(M.Ev,1)+' J/mm³'],['Larghezza del solco',fmt(M.wk*1000,0)+' µm'],['Inclinazione del fronte di taglio',fmt(Math.atan(M.lagTan)*180/Math.PI,0)+'°'],
+    ['Efflusso dall\'ugello',M.choked?'critico (sonico)':'subsonico'],['Lunghezza del nucleo del getto',fmt(M.Lc,1)+' mm'],['Pressione nel solco',fmt(M.pk,1)+' bar'],
+    ['Disco di Mach a',M.mach?fmt(M.xM,1)+' mm':'—'],['Indice di espulsione del fuso',fmt(M.Cej,2)],['Consumo di gas',fmt(M.Q,1)+' Nm³/h'],
+  ];
+  $('nums').innerHTML=nums.map(([k,v])=>`<div><span>${k}</span><span>${v}</span></div>`).join('');
+  // sensitivity
+  const base=M.Qi, rows=[];
+  for(const P of PARAMS){
+    const r=P.max-P.min, out=[];
+    for(const sg of [-1,1]){
+      let v; if(P.log){v=S[P.k]*Math.pow(P.max/P.min,0.1*sg);} else v=S[P.k]+0.1*r*sg;
+      v=clamp(v,P.min,P.max); out.push(model({...S,[P.k]:v}).Qi-base);
+    }
+    rows.push({P,m:out[0],p:out[1],mx:Math.max(Math.abs(out[0]),Math.abs(out[1]))});
+  }
+  rows.sort((a,b)=>b.mx-a.mx);
+  const scale=Math.max(10,...rows.map(r=>r.mx));
+  const bar=(d,cls)=>{const w=Math.abs(d)/scale*50; return `<i class="${cls}" style="left:${d<0?50-w:50}%;width:${w}%"></i>`;};
+  $('sens').innerHTML=rows.map(r=>`<div class="srow"><span>${r.P.label.replace(/ \(.*\)/,'')}</span><div class="sbar">${bar(r.m,'m')}${bar(r.p,'p')}</div><span class="val">${(r.m>=0?'+':'')+fmt(r.m,0)}/${(r.p>=0?'+':'')+fmt(r.p,0)}</span></div>`).join('');
+  const sw=model({...S,gas:S.gas==='N2'?'O2':'N2'}).Qi-base;
+  $('gasSwap').textContent=`passando a ${S.gas==='N2'?'O₂':'N₂'}: ${(sw>=0?'+':'')+fmt(sw,0)}`;
+  if(!$('t-win').hidden) drawChart();
+}
+
+/* ---------------- fit-to-iframe scaling ---------------- */
+let SCALE=1;
+function fit(){
+  SCALE=Math.min(innerWidth/1280,innerHeight/720);
+  $('stage').style.transform=`scale(${SCALE})`;
+  sizeCanvas($('view')); sizeCanvas($('chart')); drawChart();
+}
+function sizeCanvas(c){
+  const k=SCALE*(window.devicePixelRatio||1);
+  c.width=Math.max(1,Math.round(c.clientWidth*k)); c.height=Math.max(1,Math.round(c.clientHeight*k));
+  c._k=c.width/Math.max(1,c.clientWidth);
+}
+addEventListener('resize',fit);
+
+/* ---------------- process-window chart ---------------- */
+function drawChart(){
+  const c=$('chart'); if(!c.clientWidth) return;
+  if(Math.abs(c.width-Math.round(c.clientWidth*SCALE*(devicePixelRatio||1)))>2) sizeCanvas(c);
+  const x=c.getContext('2d'), k=c._k||1, W=c.clientWidth, H=c.clientHeight;
+  x.setTransform(k,0,0,k,0,0); x.clearRect(0,0,W,H);
+  const L=48,Rm=165,T=8,B=26, pw=W-L-Rm, ph=H-T-B;
+  const tx=t=>L+(t-0.5)/(24.5)*pw, vy=v=>T+ph*(1-(Math.log10(clamp(v,0.1,60))+1)/(Math.log10(60)+1));
+  x.font='11.5px Archivo,sans-serif'; x.fillStyle='#6f6765'; x.strokeStyle='#d8d3d2'; x.lineWidth=1;
+  for(const v of [0.1,0.3,1,3,10,30]){const y=vy(v); x.beginPath(); x.moveTo(L,y); x.lineTo(L+pw,y); x.stroke(); x.textAlign='right'; x.fillText(String(v).replace('.',','),L-6,y+4);}
+  for(const t of [1,5,10,15,20,25]){const X=tx(t); x.beginPath(); x.moveTo(X,T); x.lineTo(X,T+ph); x.stroke(); x.textAlign='center'; x.fillText(t,X,T+ph+14);}
+  x.fillText('spessore della lamiera (mm)',L+pw/2,H-1);
+  x.save(); x.translate(11,T+ph/2); x.rotate(-Math.PI/2); x.fillText('velocità (m/min)',0,0); x.restore();
+  const pts=[]; for(let i=0;i<=60;i++){const t=0.5+24.5*i/60; const m=model({...S,t}); const md=model({...S,t,v:0.75*m.vmax}); pts.push({t,vmax:m.vmax,lo:m.vmax*(m.ox?0.45:0.3),ok:md.sDross>=0.5});}
+  for(let i=0;i<60;i++){const a=pts[i],b=pts[i+1]; if(a.vmax<0.1&&b.vmax<0.1) continue;
+    x.fillStyle=a.ok?'rgba(25,102,50,0.13)':'rgba(176,42,45,0.18)';
+    x.beginPath(); x.moveTo(tx(a.t),vy(a.vmax)); x.lineTo(tx(b.t),vy(b.vmax)); x.lineTo(tx(b.t),vy(b.lo)); x.lineTo(tx(a.t),vy(a.lo)); x.closePath(); x.fill();}
+  x.strokeStyle='#8b1e20'; x.lineWidth=2; x.beginPath(); pts.forEach((p,i)=>{if(p.vmax<0.1)return; const X=tx(p.t),Y=vy(p.vmax); i&&pts[i-1].vmax>=0.1?x.lineTo(X,Y):x.moveTo(X,Y);}); x.stroke();
+  x.strokeStyle='#154d8c'; x.setLineDash([4,3]); x.lineWidth=1.5; x.beginPath(); pts.forEach((p,i)=>{if(p.vmax<0.1)return; const X=tx(p.t),Y=vy(p.lo); i&&pts[i-1].vmax>=0.1?x.lineTo(X,Y):x.moveTo(X,Y);}); x.stroke(); x.setLineDash([]);
+  const cx=tx(S.t), cy=vy(S.v);
+  x.fillStyle='#b02a2d'; x.strokeStyle='#231e1d'; x.lineWidth=1.5; x.beginPath(); x.arc(cx,cy,6,0,7); x.fill(); x.stroke();
+  // legend
+  const lx=L+pw+14; x.textAlign='left'; x.font='12px Archivo,sans-serif';
+  const leg=[['line','#8b1e20','velocità max vₘₐₓ'],['dash','#154d8c',M.ox?'limite di autocombustione':'limite di surriscaldamento'],['fill','rgba(25,102,50,0.25)','finestra senza bava'],['fill','rgba(176,42,45,0.3)','finestra con bava'],['dot','#b02a2d','impostazioni attuali']];
+  leg.forEach(([k,c2,l],i)=>{const y=T+10+i*17; x.strokeStyle=c2; x.fillStyle=c2; x.lineWidth=2;
+    if(k==='line'){x.beginPath();x.moveTo(lx,y);x.lineTo(lx+18,y);x.stroke();}
+    if(k==='dash'){x.setLineDash([4,3]);x.beginPath();x.moveTo(lx,y);x.lineTo(lx+18,y);x.stroke();x.setLineDash([]);}
+    if(k==='fill'){x.fillRect(lx,y-6,18,12);}
+    if(k==='dot'){x.beginPath();x.arc(lx+9,y,5,0,7);x.fill();}
+    x.fillStyle='#322c2b'; x.fillText(l,lx+24,y+4);});
+  x.fillStyle='#6f6765'; x.font='italic 11.5px Archivo,sans-serif'; x.fillText('altri parametri fissi',lx,T+10+5*17+2);
+}
+
+/* ---------------- 3-D scene ---------------- */
+const CAM0={yaw:-2.2,pitch:0.32,dist:62};
+let cam={...CAM0};
+const cv=$('view'), ctx=cv.getContext('2d');
+{ let drag=null;
+  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.classList.add('drag');});
+  cv.addEventListener('pointermove',e=>{if(!drag)return; const dx=(e.clientX-drag.x)/SCALE, dy=(e.clientY-drag.y)/SCALE; drag={x:e.clientX,y:e.clientY};
+    cam.yaw-=dx*0.008; cam.pitch=clamp(cam.pitch+dy*0.006,-0.9,1.3);});
+  const up=()=>{drag=null;cv.classList.remove('drag');};
+  cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault(); cam.dist=clamp(cam.dist*Math.exp(e.deltaY*0.0012),25,320);},{passive:false});
+}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const nrm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];};
+const LIGHT=nrm([-0.35,-0.55,0.8]);
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const rgba=(c,k,a)=>`rgba(${Math.round(c[0]*k)},${Math.round(c[1]*k)},${Math.round(c[2]*k)},${a})`;
+let CP,CF,CR,CU,F,CX,CY;
+function setCam(W,H){
+  const T=[0,0,Math.min(6,S.s*0.5+2)-S.t*0.35];
+  const cp=Math.cos(cam.pitch);
+  CP=[T[0]+cam.dist*cp*Math.cos(cam.yaw),T[1]+cam.dist*cp*Math.sin(cam.yaw),T[2]+cam.dist*Math.sin(cam.pitch)];
+  CF=nrm(sub(T,CP)); CR=nrm(cross(CF,[0,0,1])); CU=cross(CR,CF);
+  F=H*1.25; CX=W/2; CY=H*0.52;
+}
+function pr(p){const d=sub(p,CP), z=dot(d,CF); return {x:CX+F*dot(d,CR)/z, y:CY-F*dot(d,CU)/z, z};}
+
+const EX=3; // lateral exaggeration of beam waist and kerf
+let travel=0, sparks=[], gasPh=0, last=0;
+const hash=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453; return s-Math.floor(s);};
+
+function poly(pts,fill,stroke){ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); if(fill){ctx.fillStyle=fill;ctx.fill();} if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}}
+function face(list,pts,n,col,alpha=1,opt={}){
+  const c=[0,0,0]; pts.forEach(p=>{c[0]+=p[0];c[1]+=p[1];c[2]+=p[2];}); c[0]/=pts.length;c[1]/=pts.length;c[2]/=pts.length;
+  const facing=dot(n,sub(CP,c))>0;
+  if(!facing&&!opt.both) return;
+  const nn=facing?n:[-n[0],-n[1],-n[2]];
+  const k=(opt.interior?0.35:0.5)+0.5*Math.max(0,dot(nn,LIGHT));
+  const sp=pts.map(pr); if(sp.some(p=>p.z<1)) return;
+  const depth=sp.reduce((a,p)=>a+p.z,0)/sp.length;
+  const a=(opt.ghost&&facing)?0.13:alpha;
+  list.push({d:depth,f:()=>{ctx.lineWidth=0.6; poly(sp,opt.fill||rgba(col,k,a),opt.edge?rgba(col,k*0.7,Math.min(1,a+0.1)):null);}});
+}
+function box(list,x0,x1,y0,y1,z0,z1,col,wall){
+  const P=(x,y,z)=>[x,y,z];
+  const W=wall||{};
+  face(list,[P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)],[0,0,1],col.top,1,{edge:true});
+  face(list,[P(x0,y0,z0),P(x0,y1,z0),P(x1,y1,z0),P(x1,y0,z0)],[0,0,-1],col.side);
+  face(list,[P(x0,y0,z0),P(x0,y0,z1),P(x0,y1,z1),P(x0,y1,z0)],[-1,0,0],col.side,1,{edge:true});
+  face(list,[P(x1,y0,z0),P(x1,y1,z0),P(x1,y1,z1),P(x1,y0,z1)],[1,0,0],col.side,1,{edge:true});
+  face(list,[P(x0,y0,z0),P(x1,y0,z0),P(x1,y0,z1),P(x0,y0,z1)],[0,-1,0],W.y0||col.side,1,{edge:true});
+  face(list,[P(x0,y1,z0),P(x0,y1,z1),P(x1,y1,z1),P(x1,y1,z0)],[0,1,0],W.y1||col.side,1,{edge:true});
+}
+function tube(lists,z1,z2,R,n,style,layerOf){
+  for(let i=0;i<n;i++){
+    const za=z1+(z2-z1)*i/n, zb=z1+(z2-z1)*(i+1)/n;
+    const a=pr([0,0,za]), b=pr([0,0,zb]); if(a.z<1||b.z<1) continue;
+    let dx=b.x-a.x, dy=b.y-a.y; const l=Math.hypot(dx,dy); let px,py; if(l<1e-3){px=1;py=0;} else {px=-dy/l;py=dx/l;}
+    const ra=F*R(za)/a.z, rb=F*R(zb)/b.z;
+    const q=[{x:a.x+px*ra,y:a.y+py*ra},{x:b.x+px*rb,y:b.y+py*rb},{x:b.x-px*rb,y:b.y-py*rb},{x:a.x-px*ra,y:a.y-py*ra}];
+    const st=typeof style==='function'?style((za+zb)/2):style;
+    lists[layerOf((za+zb)/2)].push({d:(a.z+b.z)/2,f:()=>{poly(q,st);}});
+  }
+}
+function ring(list,z,r,col,lw){
+  const pts=[]; for(let i=0;i<=32;i++){const a=i/32*Math.PI*2; pts.push(pr([r*Math.cos(a),r*Math.sin(a),z]));}
+  const c=pr([0,0,z]);
+  list.push({d:c.z-0.01,f:()=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.stroke();}});
+}
+
+function sim(dt){
+  const vvis=clamp(S.v*1.2,0.4,40); travel+=vvis*dt; gasPh+=dt*(0.6+0.25*Math.sqrt(S.pg));
+  const t=S.t, hw=Math.max(0.15,EX*M.wk/2), lag=Math.min(M.lagTan*M.depth, 0.9*t+2);
+  const rate=M.vmax<=1e-3?0:(M.through?(M.ox?520:330)*(0.35+M.Pabs/5000):260);
+  let n=rate*dt; while(n>0){ if(Math.random()<n){
+    const r1=Math.random(),r2=Math.random(),r3=Math.random();
+    if(M.through){
+      const gf=M.ox?0.8:0.45+0.55*Math.sqrt(Math.min(M.pk,20)/10);
+      const poor=1-M.sDross;
+      const sp=(70+110*r1)*gf*(1-0.5*poor);
+      const ang=0.15+0.9*Math.min(M.u,1)*r2+0.6*poor*(r2-0.5);
+      sparks.push({p:[-lag+(r3-0.5)*0.6,(Math.random()-0.5)*2*hw,-t-0.1],v:[-sp*Math.sin(ang),(Math.random()-0.5)*(25+60*poor),-sp*Math.cos(ang)],life:0,max:0.35+0.6*Math.random()*(M.ox?1.3:1),hot:M.ox?1:0.6});
+    } else {
+      sparks.push({p:[-0.3*r3,(r2-0.5)*hw,0.2],v:[-(20+60*r1),(Math.random()-0.5)*90,40+90*r2],life:0,max:0.3+0.5*Math.random(),hot:0.7});
+    }} n-=1; }
+  for(const s of sparks){s.life+=dt; s.v[2]-=260*dt; s.p[0]+=s.v[0]*dt; s.p[1]+=s.v[1]*dt; s.p[2]+=s.v[2]*dt;}
+  sparks=sparks.filter(s=>s.life<s.max); if(sparks.length>900) sparks.splice(0,sparks.length-900);
+}
+
+function draw3D(){
+  const k=cv._k||1, W=cv.clientWidth, H=cv.clientHeight;
+  ctx.setTransform(k,0,0,k,0,0);
+  ctx.fillStyle='#f2f0ed'; ctx.fillRect(0,0,W,H);
+  setCam(W,H);
+  const t=S.t, s=S.s, dn=S.dn, hw=Math.max(0.15,EX*M.wk/2);
+  const dep=M.depth, lag=Math.min(M.lagTan*dep,0.9*t+2);
+  const X0=-50,X1=38,Y=28;
+  const sf=CP[1]<0?1:-1;   // sign of the far side (y)
+  const Lyr={A:[],Bf:[],Bi:[],Bn:[],C:[]};
+  const lay=z=>z>0?'C':(z<-t?'A':'Bi');
+  // colours
+  const top=hex('#8d939a').map((c,i)=>c+(hex('#d9dde2')[i]-c)*clamp((S.R-0.3)/0.67,0,1));
+  const mat={top,side:top.map(c=>c*0.78)};
+  const wallC=M.ox?(M.burn>0.1?[110,78,58]:[78,82,90]):[214,218,224];
+  // sheet pieces
+  const AinNear=CP[0]>0;
+  box(AinNear?Lyr.Bn:Lyr.Bf,0,X1,-Y,Y,-t,0,mat);
+  const farY0=sf>0?hw:-Y, farY1=sf>0?Y:-hw;
+  box(Lyr.Bf,X0,0,farY0,farY1,-t,0,mat,sf>0?{y0:wallC}:{y1:wallC});
+  if(!cutaway){const nY0=sf>0?-Y:hw, nY1=sf>0?-hw:Y; box(Lyr.Bn,X0,0,nY0,nY1,-t,0,mat,sf>0?{y1:wallC}:{y0:wallC});}
+  if(!M.through&&dep<t) box(Lyr.Bf,X0,0,-hw,hw,-t,-dep,{top:[150,80,40],side:mat.side});
+  // cut front (inclined), hot
+  { const pts=[[0,-hw,0],[0,hw,0],[-lag,hw,-dep],[-lag,-hw,-dep]].map(pr);
+    if(pts.every(p=>p.z>1)){
+      Lyr.Bi.push({d:-1e9,f:()=>{ // drawn first among internals
+        const g=ctx.createLinearGradient(pts[0].x,pts[0].y,pts[3].x,pts[3].y);
+        const hot=clamp(M.Pabs/3000,0.3,1);
+        g.addColorStop(0,`rgba(255,${200+40*hot},${120+100*hot},1)`); g.addColorStop(1,`rgba(230,${70+60*hot},20,1)`);
+        poly(pts,g);}});
+    }
+    if(cutaway){ // exposed section of the uncut wedge under the front
+      const ny=-sf*hw; const tri=[[0,ny,0],[0,ny,-dep],[-lag,ny,-dep]].map(pr);
+      if(tri.every(p=>p.z>1)) Lyr.Bi.push({d:-1e9+1,f:()=>poly(tri,rgba(mat.side,0.9,1))});
+    }
+  }
+  // drag lines on the far kerf wall
+  const dl=[]; const spacing=M.ox?(1.6+3*M.burn):1.0;
+  for(let i=0;i<60;i++){
+    const x0=-((i*spacing+travel)%(-X0));
+    if(x0>-0.2) continue;
+    const pts=[]; for(let j=0;j<=8;j++){const f=j/8; const wob=(M.burn*0.8+(1-M.sRough)*0.3)*Math.sin(i*1.7+j*2.3); pts.push(pr([x0-lag*Math.pow(f,1.7)+wob,sf*(hw-0.02),-dep*f]));}
+    dl.push(pts);
+  }
+  Lyr.Bi.push({d:-1e9+2,f:()=>{ctx.strokeStyle=M.ox?'rgba(255,255,255,0.16)':'rgba(40,44,50,0.35)'; ctx.lineWidth=1;
+    for(const pts of dl){if(pts.some(p=>p.z<1))continue; ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke();}}});
+  // dross droplets under the kerf
+  if(M.through&&M.sDross<0.9){
+    const pd=1-M.sDross;
+    for(let i=0;i<90;i++){
+      if(hash(i)>pd*1.1) continue;
+      const x=-((i*0.55+travel)%(-X0)); if(x>-lag-0.3) continue;
+      const side=(i%2?1:-1); if(cutaway&&side!==sf) continue;
+      const r=(0.25+0.7*hash(i+7))*(0.5+pd);
+      const c=pr([x,side*hw,-t-r*0.8]); if(c.z<1) continue;
+      Lyr.A.push({d:c.z,f:()=>{const R=F*r/c.z; ctx.fillStyle='#3a3e45'; ctx.beginPath(); ctx.arc(c.x,c.y,R,0,7); ctx.fill(); ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.arc(c.x-R*0.3,c.y-R*0.3,R*0.35,0,7); ctx.fill();}});
+    }
+  }
+  // laser beam caustic
+  const w0=M.w0, th=M.th;
+  const Rb=z=>Math.sqrt((EX*w0)**2+(th*(z-S.zf))**2);
+  const zEnd=M.through?-t:-dep;
+  tube(Lyr,s+40,zEnd,Rb,44,z=>z>0?'rgba(176,42,45,0.40)':'rgba(176,42,45,0.62)',lay);
+  tube(Lyr,s+40,zEnd,z=>Rb(z)*0.35,44,'rgba(255,190,180,0.7)',lay);
+  if(M.through) tube(Lyr,-t,-t-6,Rb,6,'rgba(176,42,45,0.12)',()=> 'A');
+  // focus marker
+  ring(Lyr[lay(S.zf)],S.zf,Math.max(EX*w0*2.2,0.4),'rgba(35,30,29,0.85)',1.2);
+  // gas jet
+  const gasCol=M.ox?'rgba(7,107,111,':'rgba(21,77,140,';
+  const Rg=z=>dn/2*(1+0.1*(s-z)/dn);
+  tube(Lyr,s,0,Rg,6,gasCol+(0.07+0.008*Math.min(S.pg,20))+')',()=> 'C');
+  tube(Lyr,0,-dep,()=>hw*0.95,6,gasCol+'0.10)',()=> 'Bi');
+  const ng=Math.round(clamp(10+3*S.pg,10,80));
+  for(let i=0;i<ng;i++){
+    const f=(gasPh*(1.0+0.3*hash(i))+hash(i+3))%1;
+    const z=s-f*(s+dep*M.fs);
+    const R=z>0?Rg(z):hw*0.9; const a=hash(i+11)*Math.PI*2, rr=R*Math.sqrt(hash(i+5));
+    const P=[rr*Math.cos(a)-(z<0?lag*(-z/dep)*0.5:0),rr*Math.sin(a),z]; const c=pr(P); if(c.z<1) continue;
+    Lyr[lay(z)].push({d:c.z,f:()=>{ctx.fillStyle=gasCol+'0.7)'; ctx.fillRect(c.x-1,c.y-1,2,2);}});
+  }
+  if(M.machAbove){ ring(Lyr.C,s-M.xM,dn*0.42,'rgba(21,77,140,0.9)',1.6); }
+  // nozzle & head (surface of revolution)
+  const prof=[[dn/2+0.7,s,'#c07a3e'],[6.5,s+8,'#c07a3e'],[8.5,s+8,'#9aa1a8'],[8.5,s+13,'#9aa1a8'],[14,s+13,'#c9ccd0'],[14,s+60,'#c9ccd0']];
+  const NS=32;
+  for(let j=0;j<prof.length-1;j++){
+    const [ra,za,ca]=prof[j],[rb,zb]=prof[j+1]; const col=hex(ca);
+    for(let i=0;i<NS;i++){
+      const a1=i/NS*Math.PI*2, a2=(i+1)/NS*Math.PI*2, am=(a1+a2)/2;
+      const pts=[[ra*Math.cos(a1),ra*Math.sin(a1),za],[ra*Math.cos(a2),ra*Math.sin(a2),za],[rb*Math.cos(a2),rb*Math.sin(a2),zb],[rb*Math.cos(a1),rb*Math.sin(a1),zb]];
+      const dz=zb-za, dr=rb-ra; const n=nrm([Math.cos(am)*dz,Math.sin(am)*dz,-dr]);
+      face(Lyr.C,pts,n,col,1,cutaway?{both:true,ghost:true,interior:true}:{});
+    }
+  }
+  // glows
+  const g0=pr([0,0,0]);
+  Lyr.C.unshift({d:Infinity,f:()=>{ if(g0.z<1)return; const R=F*(1.2+0.25*M.Pabs/1000+3*M.heat+4*M.burn)/g0.z;
+    const g=ctx.createRadialGradient(g0.x,g0.y,0,g0.x,g0.y,R); g.addColorStop(0,'rgba(255,200,120,0.75)'); g.addColorStop(0.4,'rgba(255,110,40,0.35)'); g.addColorStop(1,'rgba(255,80,20,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(g0.x,g0.y,R,0,7); ctx.fill();}});
+  if(M.through){const gb=pr([-lag,0,-t]); Lyr.A.unshift({d:Infinity,f:()=>{if(gb.z<1)return; const R=F*(1+0.2*M.Pabs/1000)/gb.z; const g=ctx.createRadialGradient(gb.x,gb.y,0,gb.x,gb.y,R); g.addColorStop(0,'rgba(255,180,90,0.6)'); g.addColorStop(1,'rgba(255,80,20,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(gb.x,gb.y,R,0,7); ctx.fill();}});}
+  // sparks
+  for(const sp of sparks){
+    const a=pr(sp.p), b=pr([sp.p[0]-sp.v[0]*0.018,sp.p[1]-sp.v[1]*0.018,sp.p[2]-sp.v[2]*0.018]); if(a.z<1||b.z<1) continue;
+    const f=sp.life/sp.max, hot=sp.hot;
+    const col=`rgba(${Math.round(235-80*f)},${Math.round((150-110*f)*(0.7+0.3*hot))},${Math.round(30*(1-f))},${(1-f)*0.95})`;
+    Lyr[lay(sp.p[2])].push({d:a.z,f:()=>{ctx.strokeStyle=col; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();}});
+  }
+  // draw layers
+  const srt=l=>l.sort((p,q)=>q.d-p.d).forEach(o=>o.f());
+  const drawB=()=>{srt(Lyr.Bf); srt(Lyr.Bi); srt(Lyr.Bn);
+    if(cam.pitch>0){ // moving reference lines on the top surface show the relative motion
+      ctx.strokeStyle='rgba(35,30,29,0.10)'; ctx.lineWidth=1;
+      for(let i=0;i<12;i++){const x=X1-((i*8+travel)%(X1-X0)); const segs=x>0?[[-Y,Y]]:(cutaway?[[sf>0?hw:-Y,sf>0?Y:-hw]]:[[-Y,-hw],[hw,Y]]);
+        for(const [ya,yb] of segs){const a=pr([x,ya,0]),b=pr([x,yb,0]); if(a.z<1||b.z<1)continue; ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+    }};
+  if(cam.pitch>=0){srt(Lyr.A); drawB(); srt(Lyr.C);} else {srt(Lyr.C); drawB(); srt(Lyr.A);}
+  // labels
+  ctx.font='12.5px Archivo,sans-serif'; ctx.textAlign='left';
+  const label=(p,txt,dx=8,dy=4,col='rgba(35,30,29,0.9)')=>{const q=pr(p); if(q.z<1)return; ctx.fillStyle=col; ctx.fillText(txt,q.x+dx,q.y+dy);};
+  // stand-off dimension
+  const ys=-sf*(dn/2+5);
+  { const a=pr([0,ys,0]), b=pr([0,ys,s]);
+    if(a.z>1&&b.z>1){ctx.strokeStyle='rgba(35,30,29,0.7)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+      ctx.moveTo(a.x-5,a.y); ctx.lineTo(a.x+5,a.y); ctx.moveTo(b.x-5,b.y); ctx.lineTo(b.x+5,b.y); ctx.stroke();
+      ctx.fillStyle='rgba(35,30,29,0.9)'; ctx.textAlign='right'; ctx.fillText(`distanza ${fmt(s,2)} mm`,Math.min(a.x,b.x)-8,(a.y+b.y)/2+4); ctx.textAlign='left';}}
+  label([0,0,S.zf],`fuoco ${fmt(S.zf,1)} mm`,18,22);
+  label([0,-sf*9,s+7],`ugello Ø ${fmt(dn,1)} mm`,12,0);
+  if(M.machAbove) label([0,sf*dn*0.5,s-M.xM],'disco di Mach',10,4,'#154d8c');
+  label([X0+6,sf*Y*0.5,0],`lamiera ${fmt(t,1)} mm`,0,-6,'rgba(111,103,101,1)');
+  if(!M.through&&M.vmax>1e-3) label([-6,0,4],'il fuso risale: taglio non passante',0,0,'#8b1e20');
+  // direction arrow
+  
+  label([X1-4,-sf*(Y-4),0.2],'← moto della lamiera',-40,14,'#6f6765');
+}
+
+function loop(ts){
+  const dt=Math.min(0.05,(ts-(last||ts))/1000); last=ts;
+  if(!paused) sim(dt);
+  draw3D();
+  requestAnimationFrame(loop);
+}
+syncInputs(); update(); fit();
+document.fonts&&document.fonts.ready.then(()=>{drawChart();});
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

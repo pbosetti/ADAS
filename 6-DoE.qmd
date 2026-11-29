@@ -7,6 +7,8 @@ author: "Paolo Bosetti"
 institute: "Università di Trento, Dipartimento di Ingegneria Industriale"
 date: "`r Sys.time()`"
 date-format: "[*Ultimo aggiornamento:* ]DD/MM/YYYY"
+resources: 
+  - "iframe/laser-cutting-sim.html"
 format: 
   pbosetti_teaching_tmpl-revealjs:
     number-sections: false
@@ -659,6 +661,11 @@ In particolare, l'analisi dei residui è detta **verifica di adeguatezza del mod
 * verifica assenza di pattern nei residui in funzione dell'ordine di test
 * verifica di normalità dei residui (grafico Q-Q e test di Shapiro-Wilk)
 
+# Piani fattoriali $2^n$
+
+Sistemi industriali spesso dipendono da molti fattori, e la loro ottimizzazione richiede di studiare **tutti i fattori insieme**.
+
+## {background-iframe="iframes/laser-cutting-sim.html" background-interactive="true" .content-visible when-format="revealjs"}
 
 ## Piano fattoriale $2^n$
 
@@ -758,6 +765,7 @@ dm %>%
 
 :::
 :::
+
 
 ## Piano fattoriale $2^n$
 
