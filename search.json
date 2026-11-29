@@ -413,13 +413,6 @@
     "text": "Esempio: dinamometro a mensola\nLa caratteristica statica dello strumento dipende, oltre che dal misurando \\(F\\), da altri 8 parametri\nPer effettuare la taratura si tengono il più possibile costanti tutti i parametri, eccetto il misurando\nI parametri che non è possibile mantenere costanti si accetta che fluttuino, ripetendo le misurazioni e mediando i risultati: si parla di controllo statistico del processo di taratura, che mitiga l’effetto degli ingressi interferenti\nÈ la condizione in cui si applica il teorema del limite centrale\nGli ingressi modificanti sono più complessi da trattare e richiedono una modifica del modello e il passaggio da uno strumento di misura a un sistema di misura\nAd esempio, la temperatura può influire su tutti i parametri della caratteristica statica: se affianco uno strumento di misura della temperatura e arricchisco il modello con la dipendenza dalla temperatura, posso compensare l’effetto degli ingressi modificanti\n\n\nUn sistema di misura è costituito da più strumenti che lavorano assieme"
   },
   {
-    "objectID": "5-misura.html#il-dinamometro",
-    "href": "5-misura.html#il-dinamometro",
-    "title": "Misura, Incertezza, Taratura",
-    "section": "Il dinamometro",
-    "text": "Il dinamometro"
-  },
-  {
     "objectID": "5-misura.html#casualizzazione-della-sequenza-di-taratura",
     "href": "5-misura.html#casualizzazione-della-sequenza-di-taratura",
     "title": "Misura, Incertezza, Taratura",
@@ -753,7 +746,7 @@
     "href": "2-R-intro.html#differenza-tra---e",
     "title": "Introduzione al Linguaggio R",
     "section": "Differenza tra <- e =",
-    "text": "Differenza tra &lt;- e =\n\nL’operatore = come assegnazione è valido solo al top-level\nL’operatore &lt;- è valido ovunque, anche come argomento di funzione:\n\n\nsystem.time(m &lt;- mean(1:1E6))\n\n   user  system elapsed \n  0.001   0.000   0.001 \n\nm\n\n[1] 500000.5"
+    "text": "Differenza tra &lt;- e =\n\nL’operatore = come assegnazione è valido solo al top-level\nL’operatore &lt;- è valido ovunque, anche come argomento di funzione:\n\n\nsystem.time(m &lt;- mean(1:1E6))\n\n   user  system elapsed \n  0.002   0.000   0.002 \n\nm\n\n[1] 500000.5"
   },
   {
     "objectID": "2-R-intro.html#dataframe",
@@ -2321,7 +2314,7 @@
     "href": "6-DoE.html#piani-fattoriali-k2-1",
     "title": "Design of Experiments",
     "section": "Piani fattoriali \\(k^2\\)",
-    "text": "Piani fattoriali \\(k^2\\)\nA queste coppie di ipotesi corrisponde una decomposizione della somma quadratica totale corretta \\(SS_\\mathrm{tot}=SS_A + SS_B + SS_{AB} + SS_E\\)\nLa tabella ANOVA corrispondente è:\n\n\n\n\n\n\n\n\n\n\n\nEffetto\n\\(\\nu\\) (GdL)\n\\(SS\\)\n\\(MS\\)\n\\(F_0\\)\np-value\n\n\n\n\nA\n\\(a-1\\)\n\\(SS_A\\)\n\\(SS_A/\\nu_A\\)\n\\(MS_A/MS_E\\)\n\\(\\mathrm{CDF}^+(F_{0,A}, \\nu_A, \\nu_E)\\)\n\n\nB\n\\(b-1\\)\n\\(SS_B\\)\n\\(SS_B/\\nu_B\\)\n\\(MS_B/MS_E\\)\n\\(\\mathrm{CDF}^+(F_{0,B}, \\nu_B, \\nu_E)\\)\n\n\nAB\n\\((a-1)(b-1)\\)\n\\(SS_{AB}\\)\n\\(SS_{AB}/\\nu_{AB}\\)\n\\(MS_{AB}/MS_E\\)\n\\(\\mathrm{CDF}^+(F_{0,AB}, \\nu_{AB}, \\nu_E)\\)\n\n\nErrore\n\\(ab(r-1)\\)\n\\(SS_E\\)\n\\(SS_E/\\nu_E\\)\n—\n—\n\n\nTotale\n\\(abn-1\\)\n\\(SS_\\mathrm{tot}\\)\n\\(SS_\\mathrm{tot}/\\nu_\\mathrm{tot}\\)\n—\n—"
+    "text": "Piani fattoriali \\(k^2\\)\nA queste coppie di ipotesi corrisponde una decomposizione della somma quadratica totale corretta \\(SS_\\mathrm{tot}=SS_A + SS_B + SS_{AB} + SS_E\\)\nLa tabella ANOVA corrispondente è:\n\n\n\n\n\n\n\n\n\n\n\nEffetto\n\\(\\nu\\) (GdL)\n\\(SS\\)\n\\(MS\\)\n\\(F_0\\)\np-value\n\n\n\n\nA\n\\(a-1\\)\n\\(SS_A\\)\n\\(SS_A/\\nu_A\\)\n\\(MS_A/MS_E\\)\n\\(\\mathrm{CDF}^+(F_{0,A}, \\nu_A, \\nu_E)\\)\n\n\nB\n\\(b-1\\)\n\\(SS_B\\)\n\\(SS_B/\\nu_B\\)\n\\(MS_B/MS_E\\)\n\\(\\mathrm{CDF}^+(F_{0,B}, \\nu_B, \\nu_E)\\)\n\n\nAB\n\\((a-1)(b-1)\\)\n\\(SS_{AB}\\)\n\\(SS_{AB}/\\nu_{AB}\\)\n\\(MS_{AB}/MS_E\\)\n\\(\\mathrm{CDF}^+(F_{0,AB}, \\nu_{AB}, \\nu_E)\\)\n\n\nErrore\n\\(ab(r-1)\\)\n\\(SS_E\\)\n\\(SS_E/\\nu_E\\)\n—\n—\n\n\nTotale\n\\(abr-1\\)\n\\(SS_\\mathrm{tot}\\)\n\\(SS_\\mathrm{tot}/\\nu_\\mathrm{tot}\\)\n—\n—"
   },
   {
     "objectID": "6-DoE.html#esempio",
