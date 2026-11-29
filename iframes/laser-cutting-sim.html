@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fiber-laser cutting head: process explorer</title>
+<title>Testa di taglio laser a fibra: esplorazione del processo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 <style>
@@ -52,10 +52,10 @@ main{flex:1;display:grid;grid-template-columns:790px minmax(0,1fr);gap:14px;padd
 .issues li{display:flex;gap:8px;align-items:flex-start;font-size:13px}
 .dot{flex:none;width:9px;height:9px;margin-top:4px}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 18px;font-size:13px}
-.nums div{display:flex;justify-content:space-between;border-bottom:var(--stroke-hair) solid var(--rule);padding:1px 0}
-.nums span:last-child{font-family:var(--font-mono);font-size:12px;color:var(--blue)}
+.nums div{display:flex;justify-content:space-between;gap:8px;border-bottom:var(--stroke-hair) solid var(--rule);padding:1px 0}
+.nums span:last-child{white-space:nowrap;font-family:var(--font-mono);font-size:12px;color:var(--blue)}
 .sens{display:grid;grid-template-columns:1fr 1fr;gap:3px 22px}
-.srow{display:grid;grid-template-columns:150px 1fr 50px;align-items:center;gap:8px;font-size:12.5px}
+.srow{display:grid;grid-template-columns:170px 1fr 50px;align-items:center;gap:8px;font-size:12.5px}
 .sbar{position:relative;height:14px;background:linear-gradient(to right,transparent calc(50% - .5px),var(--plate-edge) calc(50% - .5px),var(--plate-edge) calc(50% + .5px),transparent calc(50% + .5px))}
 .sbar i{position:absolute;height:6px}
 .sbar i.m{top:0;background:var(--red)}
@@ -66,10 +66,10 @@ main{flex:1;display:grid;grid-template-columns:790px minmax(0,1fr);gap:14px;padd
 #chart{width:100%;height:100%;display:block}
 .ctrls{border:var(--stroke-hair) solid var(--rule);background:var(--surface);padding:6px 12px 6px}
 .ghead{font-weight:700;letter-spacing:-0.015em;color:var(--red);font-size:15px;margin:4px 0 2px;display:flex;justify-content:space-between;align-items:center}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}
 .sl{display:flex;flex-direction:column;padding:2px 0 3px}
 .sl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;gap:6px}
-.sl .top label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl .top label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sl .top output{font-family:var(--font-mono);font-size:12px;color:var(--blue);white-space:nowrap}
 .sl input{width:100%;margin:2px 0 0;accent-color:var(--red);height:18px}
 .seg{display:inline-flex;border:var(--stroke-hair) solid var(--plate-edge)}
@@ -99,64 +99,64 @@ select{font:13px var(--font-sans);padding:5px 8px;border:var(--stroke-hair) soli
 <div id="fit"><div id="stage">
   <header>
     <div>
-      <h1>Fiber-laser cutting head: process explorer</h1>
-      <div class="sub">Lumped energy balance + empirical gas-jet and melt-ejection rules. For explaining trends, not for setting up a machine.</div>
+      <h1>Testa di taglio laser a fibra: esplorazione del processo</h1>
+      <div class="sub">Modello semplificato (bilancio energetico + regole empiriche): mostra le tendenze, non serve a impostare una macchina.</div>
     </div>
-    <label class="presetlbl">Preset
-      <select id="preset" aria-label="Load a preset"></select>
+    <label class="presetlbl">Esempio
+      <select id="preset" aria-label="Carica un esempio"></select>
     </label>
   </header>
   <div class="h2bar" aria-hidden="true"></div>
   <main>
     <div class="col">
       <div id="viewwrap">
-        <canvas id="view" role="img" aria-label="3D view of the cutting head, laser beam, gas jet and kerf"></canvas>
+        <canvas id="view" role="img" aria-label="Vista 3D della testa di taglio, del fascio laser, del getto di gas e del solco"></canvas>
         <div class="ov tl" aria-hidden="true">
-          <span class="chip"><b style="background:#b02a2d"></b>laser (false colour, λ ≈ 1.07 µm)</span>
-          <span class="chip"><b style="background:#6f9fd6"></b>assist gas</span>
-          <span class="chip"><b style="background:#d9861a"></b>ejected melt / sparks</span>
+          <span class="chip"><b style="background:#b02a2d"></b>laser (falsi colori, λ ≈ 1,07 µm)</span>
+          <span class="chip"><b style="background:#6f9fd6"></b>gas di assistenza</span>
+          <span class="chip"><b style="background:#d9861a"></b>fuso espulso / scintille</span>
         </div>
         <div class="ov tr">
-          <button class="vbtn" id="bCut" aria-pressed="true">Cut-away</button>
-          <button class="vbtn" id="bPause" aria-pressed="false">Pause</button>
-          <button class="vbtn" id="bView">Reset view</button>
+          <button class="vbtn" id="bCut" aria-pressed="true">Spaccato</button>
+          <button class="vbtn" id="bPause" aria-pressed="false">Pausa</button>
+          <button class="vbtn" id="bView">Ripristina vista</button>
         </div>
-        <div class="ov bl">Drag to orbit · scroll to zoom · beam waist and kerf drawn 3× wider than scale</div>
+        <div class="ov bl">Trascina per ruotare · rotella per lo zoom · fascio e solco disegnati 3× più larghi del reale</div>
       </div>
       <div class="panel">
         <div class="tabs" role="tablist">
-          <button class="tab" role="tab" data-t="diag" aria-selected="true">Diagnosis</button>
-          <button class="tab" role="tab" data-t="win" aria-selected="false">Process window</button>
-          <button class="tab" role="tab" data-t="sens" aria-selected="false">Sensitivity</button>
-          <button class="tab" role="tab" data-t="nums" aria-selected="false">Derived quantities</button>
+          <button class="tab" role="tab" data-t="diag" aria-selected="true">Diagnosi</button>
+          <button class="tab" role="tab" data-t="win" aria-selected="false">Finestra di processo</button>
+          <button class="tab" role="tab" data-t="sens" aria-selected="false">Sensibilità</button>
+          <button class="tab" role="tab" data-t="nums" aria-selected="false">Grandezze derivate</button>
         </div>
         <div class="tabbody" id="t-diag"><ul class="issues" id="issues"></ul></div>
-        <div class="tabbody" id="t-win" hidden style="padding:4px 8px"><canvas id="chart" aria-label="Speed versus thickness process window"></canvas></div>
+        <div class="tabbody" id="t-win" hidden style="padding:4px 8px"><canvas id="chart" aria-label="Finestra di processo: velocità in funzione dello spessore"></canvas></div>
         <div class="tabbody" id="t-sens" hidden>
           <div class="sens" id="sens"></div>
-          <div class="legend"><span><b style="background:var(--red)"></b>parameter −10 % of its range</span><span><b style="background:var(--blue)"></b>parameter +10 % of its range</span><span>bar = change in quality index</span><span id="gasSwap"></span></div>
+          <div class="legend"><span><b style="background:var(--red)"></b>parametro −10 % del suo intervallo</span><span><b style="background:var(--blue)"></b>parametro +10 % del suo intervallo</span><span>barra = variazione dell'indice di qualità</span><span id="gasSwap"></span></div>
         </div>
         <div class="tabbody" id="t-nums" hidden><div class="nums" id="nums"></div></div>
       </div>
     </div>
     <div class="col">
       <div class="ctrls" id="ctrls">
-        <div class="ghead">Laser &amp; optics</div>
+        <div class="ghead">Laser e ottica</div>
         <div class="grid2" id="g-laser"></div>
-        <div class="ghead">Assist gas &amp; nozzle
-          <span class="seg" role="group" aria-label="Gas type">
-            <button id="gN2" aria-pressed="true">N₂ · inert</button>
-            <button id="gO2" aria-pressed="false">O₂ · oxidising</button>
+        <div class="ghead">Gas di assistenza e ugello
+          <span class="seg" role="group" aria-label="Tipo di gas">
+            <button id="gN2" aria-pressed="true">N₂ · inerte</button>
+            <button id="gO2" aria-pressed="false">O₂ · ossidante</button>
           </span>
         </div>
         <div class="grid2" id="g-gas"></div>
-        <div class="ghead">Motion &amp; material</div>
+        <div class="ghead">Moto e materiale</div>
         <div class="grid2" id="g-cut"></div>
       </div>
       <div class="res" aria-live="polite">
         <div class="verdict">
           <div class="qnum" id="qnum">–</div>
-          <div><div class="qtxt" id="qtxt">–</div><div class="qsub">Cut quality index, 0–100</div></div>
+          <div><div class="qtxt" id="qtxt">–</div><div class="qsub">Indice di qualità del taglio, 0–100</div></div>
         </div>
         <div class="bars" id="bars"></div>
         <div class="tiles" id="tiles"></div>
@@ -169,24 +169,24 @@ select{font:13px var(--font-sans);padding:5px 8px;border:var(--stroke-hair) soli
 "use strict";
 /* ---------------- parameters ---------------- */
 const PARAMS=[
- {k:'P', g:'laser',label:'Laser power',unit:'kW',min:1,max:12,step:0.1,d:1},
- {k:'d0',g:'laser',label:'Spot diameter at focus',unit:'µm',min:50,max:400,step:5,d:0},
- {k:'zf',g:'laser',label:'Focus position (0 = top)',unit:'mm',min:-15,max:5,step:0.1,d:1},
- {k:'R', g:'laser',label:'Surface reflectivity',unit:'',min:0.3,max:0.97,step:0.01,d:2},
- {k:'pg',g:'gas',label:'Gas pressure',unit:'bar',min:0.2,max:25,step:0.1,d:1},
- {k:'dn',g:'gas',label:'Nozzle diameter',unit:'mm',min:0.8,max:5,step:0.1,d:1},
- {k:'s', g:'gas',label:'Stand-off distance',unit:'mm',min:0.2,max:5,step:0.05,d:2},
- {k:'v', g:'cut',label:'Cutting speed',unit:'m/min',min:0.2,max:40,log:true,d:1},
- {k:'t', g:'cut',label:'Sheet thickness',unit:'mm',min:0.5,max:25,step:0.5,d:1},
+ {k:'P', g:'laser',label:'Potenza laser',unit:'kW',min:1,max:12,step:0.1,d:1},
+ {k:'d0',g:'laser',label:'Ø dello spot nel fuoco',unit:'µm',min:50,max:400,step:5,d:0},
+ {k:'zf',g:'laser',label:'Fuoco (0 = superficie)',unit:'mm',min:-15,max:5,step:0.1,d:1},
+ {k:'R', g:'laser',label:'Riflettività superficiale',unit:'',min:0.3,max:0.97,step:0.01,d:2},
+ {k:'pg',g:'gas',label:'Pressione del gas',unit:'bar',min:0.2,max:25,step:0.1,d:1},
+ {k:'dn',g:'gas',label:'Diametro dell\'ugello',unit:'mm',min:0.8,max:5,step:0.1,d:1},
+ {k:'s', g:'gas',label:'Altezza dell\'ugello',unit:'mm',min:0.2,max:5,step:0.05,d:2},
+ {k:'v', g:'cut',label:'Velocità di taglio',unit:'m/min',min:0.2,max:40,log:true,d:1},
+ {k:'t', g:'cut',label:'Spessore della lamiera',unit:'mm',min:0.5,max:25,step:0.5,d:1},
 ];
 const PRESETS=[
- {name:'Mild steel 4 mm · N₂ (fusion)',p:{P:4,d0:100,zf:-2,R:0.6,gas:'N2',pg:14,dn:2,s:0.8,v:9,t:4}},
- {name:'Mild steel 10 mm · O₂ (reactive)',p:{P:4,d0:150,zf:0,R:0.6,gas:'O2',pg:0.6,dn:1.5,s:1.0,v:2.0,t:10}},
- {name:'Stainless 8 mm · N₂ high pressure',p:{P:6,d0:150,zf:-5,R:0.65,gas:'N2',pg:18,dn:3,s:0.8,v:4.5,t:8}},
- {name:'Aluminium 4 mm · N₂',p:{P:4,d0:100,zf:-2.5,R:0.85,gas:'N2',pg:14,dn:2.5,s:0.7,v:2.5,t:4}},
- {name:'Thin sheet 1 mm · N₂ high speed',p:{P:3,d0:80,zf:-0.5,R:0.6,gas:'N2',pg:10,dn:1.5,s:0.6,v:30,t:1}},
- {name:'Problem: stand-off too large',p:{P:4,d0:100,zf:-2,R:0.6,gas:'N2',pg:14,dn:2,s:4.5,v:9,t:4}},
- {name:'Problem: O₂ cutting too slow',p:{P:4,d0:150,zf:0,R:0.6,gas:'O2',pg:0.6,dn:1.5,s:1.0,v:0.5,t:10}},
+ {name:'Acciaio al carbonio 4 mm · N₂ (fusione)',p:{P:4,d0:100,zf:-2,R:0.6,gas:'N2',pg:14,dn:2,s:0.8,v:9,t:4}},
+ {name:'Acciaio al carbonio 10 mm · O₂ (ossitaglio)',p:{P:4,d0:150,zf:0,R:0.6,gas:'O2',pg:0.6,dn:1.5,s:1.0,v:2.0,t:10}},
+ {name:'Inox 8 mm · N₂ ad alta pressione',p:{P:6,d0:150,zf:-5,R:0.65,gas:'N2',pg:18,dn:3,s:0.8,v:4.5,t:8}},
+ {name:'Alluminio 4 mm · N₂',p:{P:4,d0:100,zf:-2.5,R:0.85,gas:'N2',pg:14,dn:2.5,s:0.7,v:2.5,t:4}},
+ {name:'Lamiera sottile 1 mm · N₂ ad alta velocità',p:{P:3,d0:80,zf:-0.5,R:0.6,gas:'N2',pg:10,dn:1.5,s:0.6,v:30,t:1}},
+ {name:'Problema: ugello troppo distante',p:{P:4,d0:100,zf:-2,R:0.6,gas:'N2',pg:14,dn:2,s:4.5,v:9,t:4}},
+ {name:'Problema: ossitaglio troppo lento',p:{P:4,d0:150,zf:0,R:0.6,gas:'O2',pg:0.6,dn:1.5,s:1.0,v:0.5,t:10}},
 ];
 let S={...PRESETS[0].p};
 
@@ -257,7 +257,9 @@ function model(p){
 
 /* ---------------- UI build ---------------- */
 const $=id=>document.getElementById(id);
-const fmt=(x,d)=>Number.isFinite(x)?x.toFixed(d):'–';
+const fmt=(x,d)=>Number.isFinite(x)?x.toFixed(d).replace('.',','):'–';
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sci=(x,d)=>{if(!(x>0))return '0'; const e=Math.floor(Math.log10(x)); const m=x/Math.pow(10,e); return (d?fmt(m,d)+' · ':'')+'10'+String(e).split('').map(c=>SUP[c]).join('');};
 const toSl=(P,v)=>P.log?Math.round(1000*Math.log(v/P.min)/Math.log(P.max/P.min)):v;
 const fromSl=(P,x)=>P.log?P.min*Math.pow(P.max/P.min,x/1000):parseFloat(x);
 const inputs={};
@@ -271,7 +273,7 @@ for(const P of PARAMS){
   el.addEventListener('input',()=>{S[P.k]=fromSl(P,el.value); $('preset').value=''; update();});
 }
 const sel=$('preset');
-sel.innerHTML='<option value="">— custom —</option>'+PRESETS.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');
+sel.innerHTML='<option value="">— personalizzato —</option>'+PRESETS.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');
 sel.value='0';
 sel.addEventListener('change',()=>{if(sel.value!==''){S={...PRESETS[+sel.value].p}; syncInputs(); update();}});
 function syncInputs(){for(const P of PARAMS) inputs[P.k].value=toSl(P,S[P.k]);}
@@ -298,41 +300,41 @@ function update(){
   const q=M.Qi;
   $('qnum').textContent=fmt(q,0);
   $('qnum').style.color=!M.through?COL.bad:q>=75?COL.good:q>=45?'#322c2b':COL.bad;
-  $('qtxt').textContent=!M.through?'No through-cut':q>=75?'Good cut':q>=45?'Acceptable, with defects':'Poor cut';
+  $('qtxt').textContent=!M.through?'Taglio non passante':q>=75?'Buon taglio':q>=45?'Accettabile, con difetti':'Taglio scadente';
   // bars
-  const bars=[['Penetration',M.sPen],['Dross-free bottom edge',M.through?M.sDross:0],['Edge smoothness',M.through?M.sRough:0],['Narrow kerf / small HAZ',M.through?M.sKerf:0]];
+  const bars=[['Penetrazione',M.sPen],['Bordo inferiore senza bava',M.through?M.sDross:0],['Finitura del bordo',M.through?M.sRough:0],['Solco stretto / ZTA ridotta',M.through?M.sKerf:0]];
   $('bars').innerHTML=bars.map(([l,v])=>`<div class="bar"><div class="lbl"><span>${l}</span><span>${fmt(v*100,0)}</span></div><div class="trk"><i style="width:${v*100}%;background:${sc(v)}"></i></div></div>`).join('');
-  const tiles=[['Max through-cut speed',fmt(M.vmax,M.vmax<10?2:1),'m/min'],['Speed ratio v / v<sub>max</sub>',M.u>9?'> 9':fmt(M.u,2),''],['Kerf width',fmt(M.wk*1000,0),'µm'],['Gas consumption',fmt(M.Q,M.Q<10?1:0),'Nm³/h']];
+  const tiles=[['Velocità max passante',fmt(M.vmax,M.vmax<10?2:1),'m/min'],['Rapporto v / v<sub>max</sub>',M.u>9?'> 9':fmt(M.u,2),''],['Larghezza del solco',fmt(M.wk*1000,0),'µm'],['Consumo di gas',fmt(M.Q,M.Q<10?1:0),'Nm³/h']];
   $('tiles').innerHTML=tiles.map(([k,v,u])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v} <small>${u}</small></div></div>`).join('');
   // issues
   const I=[];
-  if(M.vmax<=1e-3) I.push(['bad',`Absorbed power (${fmt(M.Pabs/1000,2)} kW) does not even cover conduction losses (${fmt(M.Pcond/1000,2)} kW): no cut at any speed.`]);
-  else if(!M.through) I.push(['bad',`Too fast: v is ${fmt(M.u,2)}× the max through-cut speed (${fmt(M.vmax,2)} m/min). The kerf reaches only ≈ ${fmt(M.depth,1)} mm and melt blows back up.`]);
-  if(M.fI<1) I.push(['bad',`Surface intensity ${M.Itop.toExponential(1)} W/cm² is below the ≈ ${M.Ith.toExponential(0)} W/cm² needed to ${M.ox?'ignite the oxidation':'start fusion cutting'}: spot too large or focus too far.`]);
-  if(M.clip>0) I.push(['warn',`The beam (Ø ${fmt(M.dNoz,2)} mm at the nozzle exit) clips the ${fmt(S.dn,1)} mm bore: ${fmt(M.clip*100,0)} % of the power is lost and the nozzle heats up.`]);
-  if(M.fs<0.85) I.push(['warn',`Stand-off ${fmt(S.s,2)} mm exceeds the jet core (≈ ${fmt(M.Lc,1)} mm): only ${fmt(M.fs*100,0)} % of the gas pressure reaches the kerf.`]);
-  if(M.machAbove) I.push(['info',`Under-expanded jet: a Mach disk forms ${fmt(M.xM,1)} mm below the nozzle, above the sheet, so shock losses reduce the pressure in the kerf.`]);
-  if(M.through&&M.sDross<0.6) I.push(['warn',`Weak melt ejection (index ${fmt(M.Cej,2)}): dross on the bottom edge. Raise the pressure, reduce the stand-off, use a larger nozzle or cut slower.`]);
-  if(M.burn>0.05) I.push(['bad',`Oxygen self-burning: ${M.u<0.45?'speed too low for the exothermic reaction':'O₂ pressure too high'}. The kerf widens to ${fmt(M.wk*1000,0)} µm and the edge gets rough.`]);
-  if(M.heat>0.05) I.push(['warn','Too slow for inert cutting: excess heat input widens the kerf and the heat-affected zone.']);
-  if(M.through&&M.u>0.85) I.push(['warn',`Close to the speed limit: drag lines lag by ≈ ${fmt(Math.atan(M.lagTan)*180/Math.PI,0)}°, so dross and striations increase.`]);
-  if(M.focusPen>0.08) I.push(['warn',`Focus off optimum: the mean beam diameter in the kerf is ${fmt(M.dEff*1000,0)} µm, vs ${fmt(M.dOpt*1000,0)} µm at z<sub>f</sub> ≈ ${fmt(M.zOpt,1)} mm.`]);
-  if(S.R>0.88) I.push(['warn',`High reflectivity: effective absorptivity only ${fmt(M.A,2)}, and the back-reflection can damage the fiber source.`]);
-  if(M.ox&&S.R>0.8) I.push(['info','The O₂ heat gain is modelled for iron. On Al and Cu the oxide is refractory, so in practice those metals are cut with N₂.']);
-  if(S.s<0.4) I.push(['warn','Very small stand-off: risk of spatter on the nozzle, collisions and unstable capacitive height control.']);
-  if(!M.ox&&M.through) I.push(['info',`N₂ fusion cutting gives a bright, oxide-free edge, at the cost of ${fmt(M.Q,0)} Nm³/h of gas.`]);
-  if(M.ox&&M.through&&M.burn<0.05) I.push(['info','O₂ adds the exothermic Fe → FeO reaction: thicker plate per kW, but the edge comes out oxidised.']);
-  if(I.filter(i=>i[0]!=='info').length===0) I.unshift(['good','Inside the process window: stable through-cut.']);
+  if(M.vmax<=1e-3) I.push(['bad',`La potenza assorbita (${fmt(M.Pabs/1000,2)} kW) non copre nemmeno le perdite per conduzione (${fmt(M.Pcond/1000,2)} kW): nessun taglio a qualsiasi velocità.`]);
+  else if(!M.through) I.push(['bad',`Troppo veloce: v è ${fmt(M.u,2)}× la velocità massima di taglio passante (${fmt(M.vmax,2)} m/min). Il solco arriva solo a ≈ ${fmt(M.depth,1)} mm e il fuso risale verso l\'alto.`]);
+  if(M.fI<1) I.push(['bad',`L\'intensità in superficie (${sci(M.Itop,1)} W/cm²) è sotto i ≈ ${sci(M.Ith,0)} W/cm² necessari per ${M.ox?'innescare l\'ossidazione':'avviare il taglio per fusione'}: spot troppo grande o fuoco troppo lontano.`]);
+  if(M.clip>0) I.push(['warn',`Il fascio (Ø ${fmt(M.dNoz,2)} mm all\'uscita dell\'ugello) tocca il foro da ${fmt(S.dn,1)} mm: si perde il ${fmt(M.clip*100,0)} % della potenza e l\'ugello si scalda.`]);
+  if(M.fs<0.85) I.push(['warn',`La distanza ugello–lamiera (${fmt(S.s,2)} mm) supera il nucleo del getto (≈ ${fmt(M.Lc,1)} mm): nel solco arriva solo il ${fmt(M.fs*100,0)} % della pressione.`]);
+  if(M.machAbove) I.push(['info',`Getto sottoespanso: un disco di Mach si forma ${fmt(M.xM,1)} mm sotto l\'ugello, sopra la lamiera, e le perdite d\'urto riducono la pressione nel solco.`]);
+  if(M.through&&M.sDross<0.6) I.push(['warn',`Espulsione del fuso debole (indice ${fmt(M.Cej,2)}): bava sul bordo inferiore. Aumenta la pressione, avvicina l\'ugello, usa un ugello più grande o taglia più lentamente.`]);
+  if(M.burn>0.05) I.push(['bad',`Autocombustione dell\'ossigeno: ${M.u<0.45?'velocità troppo bassa rispetto alla reazione esotermica':'pressione di O₂ troppo alta'}. Il solco si allarga a ${fmt(M.wk*1000,0)} µm e il bordo diventa rugoso.`]);
+  if(M.heat>0.05) I.push(['warn','Troppo lento per il taglio con gas inerte: l\'eccesso di apporto termico allarga il solco e la zona termicamente alterata.']);
+  if(M.through&&M.u>0.85) I.push(['warn',`Vicino al limite di velocità: le striature sono inclinate di ≈ ${fmt(Math.atan(M.lagTan)*180/Math.PI,0)}° e aumentano bava e rugosità.`]);
+  if(M.focusPen>0.08) I.push(['warn',`Fuoco lontano dall\'ottimo: il diametro medio del fascio nel solco è ${fmt(M.dEff*1000,0)} µm, contro ${fmt(M.dOpt*1000,0)} µm con z<sub>f</sub> ≈ ${fmt(M.zOpt,1)} mm.`]);
+  if(S.R>0.88) I.push(['warn',`Riflettività elevata: assorbività efficace solo ${fmt(M.A,2)}, e la retroriflessione può danneggiare la sorgente in fibra.`]);
+  if(M.ox&&S.R>0.8) I.push(['info','Il contributo termico dell\'O₂ è modellato per il ferro. Su Al e Cu l\'ossido è refrattario: in pratica questi metalli si tagliano con N₂.']);
+  if(S.s<0.4) I.push(['warn','Ugello molto vicino: rischio di spruzzi sull\'ugello, collisioni e controllo capacitivo della quota instabile.']);
+  if(!M.ox&&M.through) I.push(['info',`Il taglio per fusione con N₂ dà un bordo lucido e senza ossidi, al prezzo di ${fmt(M.Q,0)} Nm³/h di gas.`]);
+  if(M.ox&&M.through&&M.burn<0.05) I.push(['info','L\'O₂ aggiunge la reazione esotermica Fe → FeO: più spessore per kW, ma il bordo esce ossidato.']);
+  if(I.filter(i=>i[0]!=='info').length===0) I.unshift(['good','Dentro la finestra di processo: taglio passante stabile.']);
   $('issues').innerHTML=I.map(([s,t])=>`<li><span class="dot" style="background:${COL[s]}"></span><span>${t}</span></li>`).join('');
   // numbers
   const nums=[
-    ['Spot Ø at focus',fmt(S.d0,0)+' µm'],['Rayleigh length z<sub>R</sub>',fmt(M.zR,2)+' mm'],['Divergence (half)',fmt(M.th*1000,1)+' mrad'],
-    ['Beam Ø at top surface',fmt(M.dTop*1000,0)+' µm'],['Beam Ø at bottom',fmt(M.dBot*1000,0)+' µm'],['Mean beam Ø in kerf',fmt(M.dEff*1000,0)+' µm'],
-    ['Best focus position',fmt(M.zOpt,1)+' mm'],['Intensity at top',M.Itop.toExponential(2)+' W/cm²'],['Reflections in kerf',fmt(M.N,1)],
-    ['Absorptivity',fmt(M.A,2)],['Absorbed power',fmt(M.Pabs/1000,2)+' kW'],['Conduction loss',fmt(M.Pcond/1000,2)+' kW'],
-    ['Energy per volume',fmt(M.Ev,1)+' J/mm³'],['Kerf width',fmt(M.wk*1000,0)+' µm'],['Cut-front lag angle',fmt(Math.atan(M.lagTan)*180/Math.PI,0)+'°'],
-    ['Nozzle flow',M.choked?'choked (sonic)':'subsonic'],['Jet core length',fmt(M.Lc,1)+' mm'],['Pressure at kerf',fmt(M.pk,1)+' bar'],
-    ['Mach disk at',M.mach?fmt(M.xM,1)+' mm':'—'],['Melt-ejection index',fmt(M.Cej,2)],['Gas consumption',fmt(M.Q,1)+' Nm³/h'],
+    ['Ø spot nel fuoco',fmt(S.d0,0)+' µm'],['Lunghezza di Rayleigh z<sub>R</sub>',fmt(M.zR,2)+' mm'],['Semi-divergenza',fmt(M.th*1000,1)+' mrad'],
+    ['Ø fascio in superficie',fmt(M.dTop*1000,0)+' µm'],['Ø fascio sul fondo',fmt(M.dBot*1000,0)+' µm'],['Ø medio del fascio nel solco',fmt(M.dEff*1000,0)+' µm'],
+    ['Posizione ottima del fuoco',fmt(M.zOpt,1)+' mm'],['Intensità in superficie',sci(M.Itop,2)+' W/cm²'],['Riflessioni nel solco',fmt(M.N,1)],
+    ['Assorbività',fmt(M.A,2)],['Potenza assorbita',fmt(M.Pabs/1000,2)+' kW'],['Perdite per conduzione',fmt(M.Pcond/1000,2)+' kW'],
+    ['Energia per unità di volume',fmt(M.Ev,1)+' J/mm³'],['Larghezza del solco',fmt(M.wk*1000,0)+' µm'],['Inclinazione del fronte di taglio',fmt(Math.atan(M.lagTan)*180/Math.PI,0)+'°'],
+    ['Efflusso dall\'ugello',M.choked?'critico (sonico)':'subsonico'],['Lunghezza del nucleo del getto',fmt(M.Lc,1)+' mm'],['Pressione nel solco',fmt(M.pk,1)+' bar'],
+    ['Disco di Mach a',M.mach?fmt(M.xM,1)+' mm':'—'],['Indice di espulsione del fuso',fmt(M.Cej,2)],['Consumo di gas',fmt(M.Q,1)+' Nm³/h'],
   ];
   $('nums').innerHTML=nums.map(([k,v])=>`<div><span>${k}</span><span>${v}</span></div>`).join('');
   // sensitivity
@@ -348,9 +350,9 @@ function update(){
   rows.sort((a,b)=>b.mx-a.mx);
   const scale=Math.max(10,...rows.map(r=>r.mx));
   const bar=(d,cls)=>{const w=Math.abs(d)/scale*50; return `<i class="${cls}" style="left:${d<0?50-w:50}%;width:${w}%"></i>`;};
-  $('sens').innerHTML=rows.map(r=>`<div class="srow"><span>${r.P.label}</span><div class="sbar">${bar(r.m,'m')}${bar(r.p,'p')}</div><span class="val">${(r.m>=0?'+':'')+fmt(r.m,0)}/${(r.p>=0?'+':'')+fmt(r.p,0)}</span></div>`).join('');
+  $('sens').innerHTML=rows.map(r=>`<div class="srow"><span>${r.P.label.replace(/ \(.*\)/,'')}</span><div class="sbar">${bar(r.m,'m')}${bar(r.p,'p')}</div><span class="val">${(r.m>=0?'+':'')+fmt(r.m,0)}/${(r.p>=0?'+':'')+fmt(r.p,0)}</span></div>`).join('');
   const sw=model({...S,gas:S.gas==='N2'?'O2':'N2'}).Qi-base;
-  $('gasSwap').textContent=`switching gas to ${S.gas==='N2'?'O₂':'N₂'}: ${(sw>=0?'+':'')+fmt(sw,0)}`;
+  $('gasSwap').textContent=`passando a ${S.gas==='N2'?'O₂':'N₂'}: ${(sw>=0?'+':'')+fmt(sw,0)}`;
   if(!$('t-win').hidden) drawChart();
 }
 
@@ -377,10 +379,10 @@ function drawChart(){
   const L=48,Rm=165,T=8,B=26, pw=W-L-Rm, ph=H-T-B;
   const tx=t=>L+(t-0.5)/(24.5)*pw, vy=v=>T+ph*(1-(Math.log10(clamp(v,0.1,60))+1)/(Math.log10(60)+1));
   x.font='11.5px Archivo,sans-serif'; x.fillStyle='#6f6765'; x.strokeStyle='#d8d3d2'; x.lineWidth=1;
-  for(const v of [0.1,0.3,1,3,10,30]){const y=vy(v); x.beginPath(); x.moveTo(L,y); x.lineTo(L+pw,y); x.stroke(); x.textAlign='right'; x.fillText(v,L-6,y+4);}
+  for(const v of [0.1,0.3,1,3,10,30]){const y=vy(v); x.beginPath(); x.moveTo(L,y); x.lineTo(L+pw,y); x.stroke(); x.textAlign='right'; x.fillText(String(v).replace('.',','),L-6,y+4);}
   for(const t of [1,5,10,15,20,25]){const X=tx(t); x.beginPath(); x.moveTo(X,T); x.lineTo(X,T+ph); x.stroke(); x.textAlign='center'; x.fillText(t,X,T+ph+14);}
-  x.fillText('sheet thickness (mm)',L+pw/2,H-1);
-  x.save(); x.translate(11,T+ph/2); x.rotate(-Math.PI/2); x.fillText('speed (m/min)',0,0); x.restore();
+  x.fillText('spessore della lamiera (mm)',L+pw/2,H-1);
+  x.save(); x.translate(11,T+ph/2); x.rotate(-Math.PI/2); x.fillText('velocità (m/min)',0,0); x.restore();
   const pts=[]; for(let i=0;i<=60;i++){const t=0.5+24.5*i/60; const m=model({...S,t}); const md=model({...S,t,v:0.75*m.vmax}); pts.push({t,vmax:m.vmax,lo:m.vmax*(m.ox?0.45:0.3),ok:md.sDross>=0.5});}
   for(let i=0;i<60;i++){const a=pts[i],b=pts[i+1]; if(a.vmax<0.1&&b.vmax<0.1) continue;
     x.fillStyle=a.ok?'rgba(25,102,50,0.13)':'rgba(176,42,45,0.18)';
@@ -391,14 +393,14 @@ function drawChart(){
   x.fillStyle='#b02a2d'; x.strokeStyle='#231e1d'; x.lineWidth=1.5; x.beginPath(); x.arc(cx,cy,6,0,7); x.fill(); x.stroke();
   // legend
   const lx=L+pw+14; x.textAlign='left'; x.font='12px Archivo,sans-serif';
-  const leg=[['line','#8b1e20','max speed v_max'.replace('_max','ₘₐₓ')],['dash','#154d8c',M.ox?'self-burning limit':'over-heating limit'],['fill','rgba(25,102,50,0.25)','clean window'],['fill','rgba(176,42,45,0.3)','window with dross'],['dot','#b02a2d','your settings']];
+  const leg=[['line','#8b1e20','velocità max vₘₐₓ'],['dash','#154d8c',M.ox?'limite di autocombustione':'limite di surriscaldamento'],['fill','rgba(25,102,50,0.25)','finestra senza bava'],['fill','rgba(176,42,45,0.3)','finestra con bava'],['dot','#b02a2d','impostazioni attuali']];
   leg.forEach(([k,c2,l],i)=>{const y=T+10+i*17; x.strokeStyle=c2; x.fillStyle=c2; x.lineWidth=2;
     if(k==='line'){x.beginPath();x.moveTo(lx,y);x.lineTo(lx+18,y);x.stroke();}
     if(k==='dash'){x.setLineDash([4,3]);x.beginPath();x.moveTo(lx,y);x.lineTo(lx+18,y);x.stroke();x.setLineDash([]);}
     if(k==='fill'){x.fillRect(lx,y-6,18,12);}
     if(k==='dot'){x.beginPath();x.arc(lx+9,y,5,0,7);x.fill();}
     x.fillStyle='#322c2b'; x.fillText(l,lx+24,y+4);});
-  x.fillStyle='#6f6765'; x.font='italic 11.5px Archivo,sans-serif'; x.fillText('other parameters fixed',lx,T+10+5*17+2);
+  x.fillStyle='#6f6765'; x.font='italic 11.5px Archivo,sans-serif'; x.fillText('altri parametri fissi',lx,T+10+5*17+2);
 }
 
 /* ---------------- 3-D scene ---------------- */
@@ -614,15 +616,15 @@ function draw3D(){
   { const a=pr([0,ys,0]), b=pr([0,ys,s]);
     if(a.z>1&&b.z>1){ctx.strokeStyle='rgba(35,30,29,0.7)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
       ctx.moveTo(a.x-5,a.y); ctx.lineTo(a.x+5,a.y); ctx.moveTo(b.x-5,b.y); ctx.lineTo(b.x+5,b.y); ctx.stroke();
-      ctx.fillStyle='rgba(35,30,29,0.9)'; ctx.textAlign='right'; ctx.fillText(`stand-off ${fmt(s,2)} mm`,Math.min(a.x,b.x)-8,(a.y+b.y)/2+4); ctx.textAlign='left';}}
-  label([0,0,S.zf],`focus ${fmt(S.zf,1)} mm`,18,22);
-  label([0,-sf*9,s+7],`nozzle Ø ${fmt(dn,1)} mm`,12,0);
-  if(M.machAbove) label([0,sf*dn*0.5,s-M.xM],'Mach disk',10,4,'#154d8c');
-  label([X0+6,sf*Y*0.5,0],`sheet ${fmt(t,1)} mm`,0,-6,'rgba(111,103,101,1)');
-  if(!M.through&&M.vmax>1e-3) label([-6,0,4],'melt blows back up: no through-cut',0,0,'#8b1e20');
+      ctx.fillStyle='rgba(35,30,29,0.9)'; ctx.textAlign='right'; ctx.fillText(`distanza ${fmt(s,2)} mm`,Math.min(a.x,b.x)-8,(a.y+b.y)/2+4); ctx.textAlign='left';}}
+  label([0,0,S.zf],`fuoco ${fmt(S.zf,1)} mm`,18,22);
+  label([0,-sf*9,s+7],`ugello Ø ${fmt(dn,1)} mm`,12,0);
+  if(M.machAbove) label([0,sf*dn*0.5,s-M.xM],'disco di Mach',10,4,'#154d8c');
+  label([X0+6,sf*Y*0.5,0],`lamiera ${fmt(t,1)} mm`,0,-6,'rgba(111,103,101,1)');
+  if(!M.through&&M.vmax>1e-3) label([-6,0,4],'il fuso risale: taglio non passante',0,0,'#8b1e20');
   // direction arrow
   
-  label([X1-4,-sf*(Y-4),0.2],'← sheet moves',-40,14,'#6f6765');
+  label([X1-4,-sf*(Y-4),0.2],'← moto della lamiera',-40,14,'#6f6765');
 }
 
 function loop(ts){
